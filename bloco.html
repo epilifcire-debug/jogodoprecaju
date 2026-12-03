@@ -98,8 +98,8 @@ button,input,select{font:inherit}button{cursor:pointer}
 <main class="wrap grid">
 <section class="panel" id="stage" aria-live="polite"></section>
 <aside class="side">
-<div class="guide"><img src="garoto.png" alt="O garoto do Precaju" style="height:170px;width:auto;flex:none"><div class="bub" id="tip">Bora montar o bloco mais disputado da Orla?</div></div>
-<div class="cash"><h3>Caixa do bloco</h3><dl id="cash"></dl></div>
+<div class="guide"><img id="guia" src="garoto-feliz.png" alt="O garoto, dono do bloco" style="height:170px;width:auto;flex:none"><div class="bub" id="tip">Bora montar o bloco mais disputado da Orla?</div></div>
+<div class="cash"><h3><span class="ico" style="background-position:-240px 0"></span>Caixa do bloco</h3><dl id="cash"></dl></div>
 </aside>
 </main>
 <style>
@@ -118,10 +118,24 @@ button,input,select{font:inherit}button{cursor:pointer}
 .stars{font-family:"Lilita One";font-size:clamp(36px,7vw,56px);line-height:1;color:var(--sun)}
 .big{border:0;border-radius:999px;padding:12px 28px;min-height:48px;background:var(--sun);color:#3A1A00;font-family:"Lilita One";font-size:20px;box-shadow:0 5px 0 var(--org)}
 .btn.ghost{text-decoration:none}
+.card .foto{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px;margin-bottom:6px;background:#140F45}
+@media(max-width:600px){.cards .card{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:12px;align-items:start}.cards .card .foto{grid-row:1/6;margin:0}}
+.ico{display:inline-block;flex:none;width:40px;height:40px;vertical-align:middle;margin-right:8px;background:url(estrutura.png) 0 0/280px 40px no-repeat}
+.row label{display:inline-flex;align-items:center}
+.cash h3{display:flex;align-items:center}
+.palco{position:relative;margin:8px 0 12px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:360px;width:100%;background:#0b0930}
+.palco .bg{position:absolute;inset:0;background:url(orla-lado.jpg) 0 0/auto 100% repeat-x}
+.palco .cortejo{position:absolute;left:0;bottom:3%;height:52%;display:flex;align-items:flex-end;will-change:transform}
+.palco .cortejo img{height:100%;width:auto;display:block}
+.palco .fol{height:78%!important;margin-right:-4%;animation:pula .45s ease-in-out infinite alternate}
+@keyframes pula{to{transform:translateY(-5%)}}
+.palco .faixa{position:absolute;left:2%;top:-14%;padding:2px 10px;border-radius:999px;font:400 clamp(11px,2.6vw,15px) "Lilita One",sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.palco .bal{position:absolute;left:3%;right:3%;top:4%;display:flex;justify-content:center}
+.palco .bal span{background:rgba(14,10,50,.85);border-radius:12px;padding:6px 12px;font-weight:800;font-size:clamp(12px,2.8vw,15px);text-align:center;max-width:90%;animation:in .3s ease-out}
 .res{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0;font-size:16px}.res dd{margin:0;text-align:right;font-weight:800;white-space:nowrap}
 footer{text-align:center;padding:34px 16px 26px;color:var(--mut);font-size:13px}footer a{color:var(--sun);font-weight:800;text-decoration:none}
 </style>
-<footer>Artistas, patrocinadores e números são fictícios.<br>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.12.0</span></footer>
+<footer>Artistas, patrocinadores e números são fictícios.<br>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.13.0</span></footer>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -149,7 +163,7 @@ function steps(){[...$('steps').children].forEach((li,i)=>li.className=i===B.ste
 const nav=(back,next,ok=true,label='Avançar')=>`<div class="nav">${back?'<button class="btn ghost" data-go="-1">Voltar</button>':'<span></span>'}<button class="btn" data-go="1" ${ok?'':'disabled'}>${label}</button></div>`;
 const V=[
  ()=>`<h2>Quem puxa o seu trio?</h2><p class="lead">O artista define quanto público o bloco atrai. Cachê alto, procura alta.</p>
- <div class="cards">${ART.map((a,i)=>`<button class="card" data-art="${i}" aria-pressed="${B.art===i}"><b>${a.n}</b><small>${a.e} · ${a.t}</small><span class="money">${R(a.c)}</span><span class="pop" title="Popularidade"><i style="width:${a.p}%"></i></span></button>`).join('')}</div>${nav(0,1,B.art!==null)}`,
+ <div class="cards">${ART.map((a,i)=>`<button class="card" data-art="${i}" aria-pressed="${B.art===i}"><img class="foto" src="artista-${i}.jpg" alt="" loading="lazy"><b>${a.n}</b><small>${a.e} · ${a.t}</small><span class="money">${R(a.c)}</span><span class="pop" title="Popularidade"><i style="width:${a.p}%"></i></span></button>`).join('')}</div>${nav(0,1,B.art!==null)}`,
  ()=>`<h2>Desenhe o abadá</h2><p class="lead">A prévia muda na hora conforme você escolhe.</p><div class="shirt">${shirt()}</div>
  <div class="row"><label for="nm">Nome do bloco</label><input class="name" id="nm" value="${B.name.replace(/"/g,'&quot;')}" maxlength="28" style="grid-column:1/-1"></div>
  ${[0,1,2].map(k=>`<div class="row"><label>Cor ${k+1}</label><div class="chips" style="grid-column:1/-1">${COLORS.map(c=>`<button class="sw" style="background:${c}" data-col="${k}|${c}" aria-label="Cor ${c}" aria-pressed="${B.cols[k]===c}"></button>`).join('')}</div></div>`).join('')}
@@ -161,15 +175,14 @@ const V=[
  ${rng('cord','Cordeiros',B.cord,10,120,2,v=>v,'Ideal: 1 para cada 60 foliões.')}
  ${rng('seg','Seguranças',B.seg,4,60,1,v=>v,'Ideal: 1 para cada 150 foliões.')}
  ${rng('ban','Banheiros químicos',B.ban,4,60,1,v=>v,'Ideal: 1 para cada 120 foliões.')}
- <div class="row"><label class="tog"><input type="checkbox" id="bar" ${B.bar?'checked':''}> Bar do bloco (água e refri)</label><span class="money">${R(18000)}</span><span class="hint">Vende durante o desfile e segura o calor.</span></div>
- <div class="row"><label class="tog"><input type="checkbox" id="cap2" ${B.cap2?'checked':''}> Capas de chuva</label><span class="money">R$ 2/un</span><span class="hint">Se chover, ninguém vai embora.</span></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="bar" ${B.bar?'checked':''}> ${ico('bar')}Bar do bloco (água e refri)</label><span class="money">${R(18000)}</span><span class="hint">Vende durante o desfile e segura o calor.</span></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="cap2" ${B.cap2?'checked':''}> ${ico('cap2')}Capas de chuva</label><span class="money">R$ 2/un</span><span class="hint">Se chover, ninguém vai embora.</span></div>
  ${nav(1,1,total()<=G.cash,total()<=G.cash?'Abrir as vendas':'Sem caixa para isso')}`,
  ()=>`<h2>Vendas dos abadás</h2><p class="lead">Três lotes até a festa. O preço sobe a cada lote.</p><div class="lotes" id="lotes"></div><p id="sellTxt" class="lead"></p>${nav(0,1,false,'Ir para o desfile')}`,
  ()=>`<h2>Dia de desfile</h2><p class="lead">${esc(B.name)} sai na Orla com ${ART[B.art].n} no trio.</p>
- <div class="orla"><svg viewBox="0 0 600 170" id="orla"><rect width="600" height="170" fill="#0B3D74"/><rect y="0" width="600" height="58" fill="#3A2A66"/><rect y="58" width="600" height="70" fill="#2A2552"/><rect y="128" width="600" height="14" fill="#C9A15E"/>
- ${Array.from({length:8},(_,i)=>`<g transform="translate(${30+i*78} 30)"><circle r="4" fill="#7A4A22"/>${[0,1,2,3,4].map(a=>`<ellipse rx="13" ry="4" cx="11" fill="#2E8B57" transform="rotate(${a*72})"/>`).join('')}</g>`).join('')}
- <path d="M0 93 H600" stroke="#FFD21F" stroke-dasharray="14 12" stroke-width="3"/>
- <g id="trio" transform="translate(-120 70)">${Array.from({length:14},(_,i)=>`<circle cx="${-14-(i%5)*12}" cy="${18+Math.floor(i/5)*14}" r="6" fill="${B.cols[i%3]}"/>`).join('')}<image href="trio.png" x="0" y="-62" width="124" height="110" transform="translate(124 0) scale(-1 1)"/></g></svg></div>
+ <div class="palco" id="orla"><div class="bg" id="orlaBg"></div>
+ <div class="cortejo" id="trio"><span class="faixa" style="background:linear-gradient(90deg,${B.cols.join(',')})">${esc(B.name)}</span><img class="fol" src="folioes.png" alt=""><img src="trio-lado.png" alt="Trio elétrico"></div>
+ <div class="bal" id="bal"></div></div>
  <div class="sat"><span>Satisfação</span><span class="pop"><i id="satB" style="width:${B.sat}%"></i></span><span id="satT">${B.sat}%</span></div>
  <ul class="log" id="log" style="margin-top:12px"></ul>${nav(0,1,false,'Ver resultado')}`,
  ()=>result()];
@@ -178,11 +191,12 @@ function shirt(){const P='M62 14 Q100 46 138 14 L152 18 Q150 62 176 74 L170 208 
  <path d="${P}" fill="url(#ab)"/><g clip-path="url(#cl)"><g id="pat" opacity=".4" stroke="#20104A" stroke-width="5" fill="none" transform="matrix(1.35 0 0 2 -35 -290)"></g></g>
  <path d="${P}" fill="none" stroke="#111" stroke-width="5"/><text x="100" y="92" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#fff" stroke="#20104A" stroke-width="3" paint-order="stroke">${esc(B.name).slice(0,18)}</text></svg>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function rng(id,l,v,min,max,st,f,h){return `<div class="row"><label for="r-${id}">${l}</label><span class="money" id="o-${id}">${f(v)}</span><input type="range" id="r-${id}" data-k="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><span class="hint">${h}</span></div>`}
+const ICO={cap:5,price:6,cord:0,seg:1,ban:2,bar:3,cap2:4};const ico=k=>`<span class="ico" style="background-position:-${ICO[k]*40}px 0"></span>`;
+function rng(id,l,v,min,max,st,f,h){return `<div class="row"><label for="r-${id}">${ico(id)}${l}</label><span class="money" id="o-${id}">${f(v)}</span><input type="range" id="r-${id}" data-k="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><span class="hint">${h}</span></div>`}
 const FMT={cap:v=>(+v).toLocaleString('pt-BR'),price:R,cord:v=>v,seg:v=>v,ban:v=>v};
-function render(){steps();$('stage').innerHTML=V[B.step]();cash();paint();
+function render(){if(B.step<5&&$('guia'))$('guia').src='garoto-feliz.png';steps();$('stage').innerHTML=V[B.step]();cash();paint();
  const T=['Escolha bem: o artista é metade da procura.','Cores fortes chamam atenção na Orla à noite.','Fique de olho nas proporções da dica de cada item.','Os lotes estão girando…','O trio saiu! Torça para não chover.',''];if(T[B.step])tip(T[B.step]);
- if(B.step===3)sell();if(B.step===4){SOM.musica('bloco',{bpm:124});parade()}if(B.step===5){SOM.parar();const f=B.final;f.stars>=4?SOM.torcida():f.lucro<0&&SOM.vaia();window.CONTA&&CONTA.fim(f.pts,Math.min(100,f.ed),f.lucro>0)}window.scrollTo({top:0,behavior:'smooth'})}
+ if(B.step===3)sell();if(B.step===4){SOM.musica('bloco',{bpm:124});parade()}if(B.step===5){SOM.parar();const f=B.final;$('guia').src=f.lucro<0?'garoto-triste.png':'garoto-feliz.png';f.stars>=4?SOM.torcida():f.lucro<0&&SOM.vaia();window.CONTA&&CONTA.fim(f.pts,Math.min(100,f.ed),f.lucro>0)}window.scrollTo({top:0,behavior:'smooth'})}
 $('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.art){B.art=+b.dataset.art;render()}
  else if(b.dataset.col){const[k,c]=b.dataset.col.split('|');B.cols[+k]=c;render()}
@@ -216,9 +230,9 @@ function parade(){const n=Math.max(1,B.sold),r=(have,per)=>have*per/n;
  add('Dispersão no fim da Orla. Missão cumprida.',0);
  B.events=ev;B.sat=62;B.bar_rev=B.bar?Math.round(n*(hot?19:12)):0;
  const g=$('trio'),log=$('log');let i=0;const start=performance.now(),dur=ev.length*1100;
- (function mv(ts){const k=Math.min(1,(ts-start)/dur);g.setAttribute('transform',`translate(${-120+k*740} 70)`);if(k<1)requestAnimationFrame(mv)})(start);
+ const box=$('orla'),bg=$('orlaBg');(function mv(ts){if(!g.isConnected)return;const k=Math.min(1,(ts-start)/dur),W=box.clientWidth,cw=g.offsetWidth;g.style.transform=`translateX(${-cw+k*(W+cw)}px)`;bg.style.backgroundPositionX=`${-k*W*1.2}px`;if(k<1)requestAnimationFrame(mv)})(start);
  const tick=()=>{if(i>=ev.length){const nb=document.querySelector('[data-go="1"]');if(nb)nb.disabled=false;tip(B.sat>=75?'Que desfile! A Orla vai falar disso o ano todo.':'Deu para tirar lições para o ano que vem.');return}
-  const e=ev[i++];if(e.d>=5)SOM.uhuu();else if(e.d<0)SOM.vaiaCurta();B.sat=Math.max(0,Math.min(100,B.sat+e.d));const li=document.createElement('li');li.textContent=(e.d>0?'▲ ':e.d<0?'▼ ':'• ')+e.t;if(e.d)li.className=e.d>0?'pos':'neg';log.prepend(li);
+  const e=ev[i++];if(e.d>=5)SOM.uhuu();else if(e.d<0)SOM.vaiaCurta();B.sat=Math.max(0,Math.min(100,B.sat+e.d));const li=document.createElement('li');li.textContent=(e.d>0?'▲ ':e.d<0?'▼ ':'• ')+e.t;if(e.d)li.className=e.d>0?'pos':'neg';log.prepend(li);const bl=$('bal');if(bl){bl.innerHTML='';const sp=document.createElement('span');sp.textContent=e.t;bl.appendChild(sp)}
   $('satB').style.width=B.sat+'%';$('satT').textContent=B.sat+'%';setTimeout(tick,1100)};tick()}
 function result(){const t=total(),rev=B.rev+B.bar_rev,lucro=rev-t;const stars=Math.max(1,Math.min(5,Math.round((B.sat/100)*3+(lucro>0?1:0)+(B.sold/B.cap>.9?1:0))));const pts=Math.max(0,Math.round(lucro/100)+B.sat*20+stars*500);B.final={pts,lucro,stars,ed:G.ed};
  G.cash=Math.max(150000,G.cash+lucro*.5+60000);G.rep=Math.max(1,Math.min(5,Math.round((G.rep+stars)/2+(stars>=4?.5:0))));
