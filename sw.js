@@ -1,5 +1,5 @@
-/* Precaju · O Jogo — service worker v0.8.0 */
-const VERSAO='precaju-v0.8.0';
+/* Precaju · O Jogo — service worker v0.8.1 */
+const VERSAO='precaju-v0.8.1';
 const ARQUIVOS=['./','index.html','config.js','manifest.webmanifest','logo.png','garoto.png','corre.png','danca.png','itens.png','pista.jpg','trio.png','isopor.png','galera.png','corda.png','icons/icon-192.png','icons/icon-512.png','icons/favicon.png','404.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(ARQUIVOS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('precaju-')&&n!==VERSAO).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
