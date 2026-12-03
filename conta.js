@@ -1,6 +1,6 @@
 /* Precaju · O Jogo — conta (apelido ou e-mail) e ranking semanal por jogo, via Supabase */
 (() => {
-  const JOGOS = { corrida: 'Corrida do Circuito', ritmo: 'Ritmo no Trio' };
+  const JOGOS = { corrida: 'Corrida', ritmo: 'Ritmo', bloco: 'Bloco' };
   const JOGO = document.body.dataset.jogo || 'corrida';
   const C = window.PRECAJU_CONFIG || {};
   const DOM = '@jogadores.jogodoprecaju.efcsys.com';
@@ -11,7 +11,7 @@
   document.body.insertAdjacentHTML('beforeend', `
 <div class="modal" id="mConta" hidden role="dialog" aria-modal="true" aria-labelledby="tConta"><div class="box">
 <button class="x" data-close aria-label="Fechar">×</button>
-<h2 id="tConta">Sua conta</h2><p class="sub">Uma conta só para os dois jogos e os rankings da semana.</p>
+<h2 id="tConta">Sua conta</h2><p class="sub">Uma conta só para todos os jogos e os rankings da semana.</p>
 <div id="vSaida" hidden><p class="rk">Você está como <b id="meNome"></b>.</p><p class="sub" style="margin-top:6px">Seus scores entram automaticamente no ranking.</p><button class="big wide" id="bSair" style="font-size:18px">Sair da conta</button></div>
 <div id="vForms">
 <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="in">Entrar</button><button role="tab" aria-selected="false" data-tab="up">Criar conta</button></div>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Corra pela Orla de Atalaia atrás do trio. O jogo do Precaju.">
+<meta name="theme-color" content="#120E3A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Precaju">
+<meta property="og:title" content="Precaju · O Jogo">
+<meta property="og:description" content="Corra pela Orla de Atalaia atrás do trio.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jogodoprecaju.efcsys.com/">
+<meta property="og:site_name" content="Precaju · O Jogo">
+<meta property="og:image" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<title>Precaju · Monte seu Bloco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dono de bloco de micareta, animado mas fazendo conta.
+   IDEA: a prancheta do produtor: artista, abadá, estrutura e o desfile na Orla.
+   PICTURE: o garoto vestindo o abadá que você desenha, e o trio cruzando a Orla.
+   COLOUR/TYPE: azul do logo, sol amarelo/laranja, noite índigo; Lilita One + Nunito.
+   LAYOUT: logo, etapas, painel de etapa + caixa, desfile, resultado. */
+:root{color-scheme:dark;--bg:#120E3A;--bg2:#1C1652;--bg3:#2A2270;--ink:#FFF7E6;--mut:#C9C3F0;--blue:#1E8BFF;--sun:#FFD21F;--org:#FF8A00;--red:#FF6B5B;--ok:#3DDC97}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 50% at 50% 0,#2A1F78 0,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.lil{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{width:min(1100px,100%);margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="conta.css">
+<script src="config.js"></script>
+<script src="som.js"></script>
+<script src="conta.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" defer></script>
+</head>
+<body data-jogo="bloco">
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:16px 0 8px;flex-wrap:wrap}
+.top img{width:min(170px,40vw);height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;color:var(--sun)}
+.top p{margin:0;color:var(--mut);font-weight:700;font-size:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:10px 0 14px;list-style:none;margin:0}
+.steps li{flex:none;padding:8px 14px;border-radius:999px;background:var(--bg2);color:var(--mut);font-weight:800;font-size:14px}
+.steps li.on{background:var(--sun);color:#3A1A00}.steps li.done{background:var(--bg3);color:var(--sun)}
+</style>
+<header class="wrap top">
+<img src="logo.png" alt="Pré-Caju">
+<div><h1>Monte seu Bloco</h1><p>Edição <span id="ed">1</span> · Reputação <span id="rep">★★★</span></p>
+<div class="acct" style="justify-content:flex-start"><a class="chip" href="./">← Jogos</a><button class="chip" id="bRank">Ranking da semana</button><button class="chip" id="bConta">Entrar</button></div></div>
+</header>
+<nav class="wrap"><ol class="steps" id="steps"><li>1. Artista</li><li>2. Abadá</li><li>3. Estrutura</li><li>4. Vendas</li><li>5. Desfile</li><li>6. Resultado</li></ol></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,26px)}
+.panel h2{margin:0 0 4px;font-size:28px;line-height:1.1}
+.panel>p.lead{margin:0 0 16px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border:2px solid transparent;background:var(--bg3);border-radius:16px;padding:14px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px)}.card[aria-pressed=true]{border-color:var(--sun);background:#352B86}
+.card b{font-family:"Lilita One";font-weight:400;font-size:20px}.card small{color:var(--mut)}
+.pop{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.pop i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--org))}
+.money{white-space:nowrap;font-weight:800;color:var(--sun)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.row label{font-weight:800}.row .hint{grid-column:1/-1;color:var(--mut);font-size:14px}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--sun);height:32px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px}.tog input{width:22px;height:22px;accent-color:var(--sun)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 24px;min-height:48px;font-family:"Lilita One";font-size:19px;background:var(--sun);color:#3A1A00;box-shadow:0 4px 0 var(--org);transition:transform .15s}
+.btn:active{transform:translateY(3px)}.btn.ghost{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 2px var(--bg3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.cash{background:var(--bg2);border-radius:20px;padding:18px}
+.cash h3{margin:0 0 6px;font-size:20px;color:var(--sun)}
+.cash dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:15px}.cash dd{margin:0;text-align:right;font-weight:800;white-space:nowrap}
+.cash .tot{border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
+.guide{display:flex;gap:10px;align-items:flex-end;background:var(--bg2);border-radius:20px;padding:12px}
+.shirt{display:flex;justify-content:center;background:#140F45;border-radius:16px;padding:14px;margin-bottom:6px}.shirt svg{width:min(220px,60vw);height:auto}
+.bub{background:#fff;color:#2A1A55;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.35}
+.neg{color:var(--red)!important}.pos{color:var(--ok)!important}
+</style>
+<main class="wrap grid">
+<section class="panel" id="stage" aria-live="polite"></section>
+<aside class="side">
+<div class="guide"><img src="garoto.png" alt="O garoto do Precaju" style="height:170px;width:auto;flex:none"><div class="bub" id="tip">Bora montar o bloco mais disputado da Orla?</div></div>
+<div class="cash"><h3>Caixa do bloco</h3><dl id="cash"></dl></div>
+</aside>
+</main>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid transparent}.sw[aria-pressed=true]{border-color:#fff}
+.pat{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--bg3);background:var(--bg3);color:var(--ink);font-weight:800}.pat[aria-pressed=true]{border-color:var(--sun)}
+.name{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--bg3);background:#140F45;color:var(--ink);padding:0 14px;font-size:17px}
+.lotes{display:grid;gap:12px;margin:10px 0}
+.lote b{display:flex;justify-content:space-between}.lote .pop{height:14px;margin-top:4px}
+.orla{position:relative;margin:8px 0 12px;border-radius:16px;overflow:hidden;background:#0B3D74}
+.orla svg{display:block;width:100%;height:auto}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.log li{background:var(--bg3);border-radius:12px;padding:8px 12px;font-size:15px;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.sat{display:flex;align-items:center;gap:10px;font-weight:800}.sat .pop{flex:1;height:12px}
+.stars{font-family:"Lilita One";font-size:clamp(36px,7vw,56px);line-height:1;color:var(--sun)}
+.big{border:0;border-radius:999px;padding:12px 28px;min-height:48px;background:var(--sun);color:#3A1A00;font-family:"Lilita One";font-size:20px;box-shadow:0 5px 0 var(--org)}
+.btn.ghost{text-decoration:none}
+.res{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0;font-size:16px}.res dd{margin:0;text-align:right;font-weight:800;white-space:nowrap}
+footer{text-align:center;padding:34px 16px 26px;color:var(--mut);font-size:13px}footer a{color:var(--sun);font-weight:800;text-decoration:none}
+</style>
+<footer>Artistas, patrocinadores e números são fictícios.<br>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.12.0</span></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const ART=[
+ {n:'Rei Tonho Batidão',e:'Axé raiz',c:180000,p:96,t:'Veterano, esgota qualquer bloco.'},
+ {n:'Lua Dourada',e:'Axé pop',c:150000,p:90,t:'A rainha da pista, público jovem.'},
+ {n:'Dudu Paredão',e:'Arrocha e piseiro',c:95000,p:76,t:'Queridinho da pipoca.'},
+ {n:'Neguinho do Pagodão',e:'Pagode baiano',c:70000,p:68,t:'Coreografia do começo ao fim.'},
+ {n:'Banda Maré Alta',e:'Banda de Aracaju',c:30000,p:50,t:'Revelação local, cachê camarada.'}];
+const COLORS=['#7C3AED','#FF8A00','#FFD21F','#1E8BFF','#F2541B','#22C1A8','#EC4899','#FFFFFF','#111827'];
+const PATS={Ondas:'M56 172 Q76 160 96 172 T136 172 M50 206 Q72 194 94 206 T144 206 M48 236 Q72 224 96 236 T150 236',Listras:'M74 154 L64 250 M100 156 L100 250 M126 154 L136 250',Coqueiros:'M80 240 Q84 200 76 176 M76 176 Q60 170 54 180 M76 176 Q90 166 98 176 M124 240 Q120 210 128 190 M128 190 Q112 184 108 194 M128 190 Q142 182 148 192',Sol:'M100 205 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M100 172 L100 160 M70 205 L58 205 M130 205 L142 205 M78 183 L70 175 M122 183 L130 175'};
+let G={ed:1,rep:3,cash:400000};
+let B;
+function newB(){B={step:0,art:null,name:'Bloco Siri na Lata',cols:['#7C3AED','#FF8A00','#FFD21F'],pat:'Ondas',premium:false,cap:3000,price:180,cord:30,seg:12,ban:16,bar:true,cap2:false,sold:0,sat:70,rev:0,events:[]}}
+newB();
+const costs=()=>{const a=B.art!==null?ART[B.art].c:0;return{Cachê:a,'Trio e som':45000,'Abadás':B.cap*(B.premium?31:22),Cordeiros:B.cord*180,Segurança:B.seg*260,Banheiros:B.ban*420,'Bar do bloco':B.bar?18000:0,'Capas de chuva':B.cap2?B.cap*2:0}};
+const total=()=>Object.values(costs()).reduce((a,b)=>a+b,0);
+function cash(){const c=costs(),t=total(),left=G.cash-t;
+ $('cash').innerHTML=Object.entries(c).filter(([,v])=>v).map(([k,v])=>`<dt>${k}</dt><dd>${R(v)}</dd>`).join('')+`<dt class="tot">Investimento</dt><dd class="tot">${R(t)}</dd><dt>Caixa disponível</dt><dd>${R(G.cash)}</dd><dt>Sobra</dt><dd class="${left<0?'neg':'pos'}">${R(left)}</dd>`;
+ $('ed').textContent=G.ed;$('rep').textContent='★'.repeat(G.rep)+'☆'.repeat(5-G.rep)}
+function tip(t){$('tip').textContent=t}
+function paint(){if(!$('c1'))return;$('c1').setAttribute('stop-color',B.cols[0]);$('c2').setAttribute('stop-color',B.cols[1]);$('c3').setAttribute('stop-color',B.cols[2]);$('pat').innerHTML=`<path d="${PATS[B.pat]}"/>`}
+function steps(){[...$('steps').children].forEach((li,i)=>li.className=i===B.step?'on':i<B.step?'done':'')}
+const nav=(back,next,ok=true,label='Avançar')=>`<div class="nav">${back?'<button class="btn ghost" data-go="-1">Voltar</button>':'<span></span>'}<button class="btn" data-go="1" ${ok?'':'disabled'}>${label}</button></div>`;
+const V=[
+ ()=>`<h2>Quem puxa o seu trio?</h2><p class="lead">O artista define quanto público o bloco atrai. Cachê alto, procura alta.</p>
+ <div class="cards">${ART.map((a,i)=>`<button class="card" data-art="${i}" aria-pressed="${B.art===i}"><b>${a.n}</b><small>${a.e} · ${a.t}</small><span class="money">${R(a.c)}</span><span class="pop" title="Popularidade"><i style="width:${a.p}%"></i></span></button>`).join('')}</div>${nav(0,1,B.art!==null)}`,
+ ()=>`<h2>Desenhe o abadá</h2><p class="lead">A prévia muda na hora conforme você escolhe.</p><div class="shirt">${shirt()}</div>
+ <div class="row"><label for="nm">Nome do bloco</label><input class="name" id="nm" value="${B.name.replace(/"/g,'&quot;')}" maxlength="28" style="grid-column:1/-1"></div>
+ ${[0,1,2].map(k=>`<div class="row"><label>Cor ${k+1}</label><div class="chips" style="grid-column:1/-1">${COLORS.map(c=>`<button class="sw" style="background:${c}" data-col="${k}|${c}" aria-label="Cor ${c}" aria-pressed="${B.cols[k]===c}"></button>`).join('')}</div></div>`).join('')}
+ <div class="row"><label>Estampa</label><div class="chips" style="grid-column:1/-1">${Object.keys(PATS).map(p=>`<button class="pat" data-pat="${p}" aria-pressed="${B.pat===p}">${p}</button>`).join('')}</div></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="prem" ${B.premium?'checked':''}> Tecido premium</label><span class="money">+R$ 9/un</span><span class="hint">Abadá mais fresco: +8% de procura e folião mais satisfeito.</span></div>${nav(1,1)}`,
+ ()=>`<h2>Estrutura do bloco</h2><p class="lead">Quantos abadás, por quanto e quem cuida da galera dentro da corda.</p>
+ ${rng('cap','Abadás à venda',B.cap,1000,6000,250,v=>v.toLocaleString('pt-BR'),'Cada abadá custa para produzir.')}
+ ${rng('price','Preço do abadá',B.price,90,450,10,R,'Caro demais, sobra abadá. Barato demais, deixa dinheiro na mesa.')}
+ ${rng('cord','Cordeiros',B.cord,10,120,2,v=>v,'Ideal: 1 para cada 60 foliões.')}
+ ${rng('seg','Seguranças',B.seg,4,60,1,v=>v,'Ideal: 1 para cada 150 foliões.')}
+ ${rng('ban','Banheiros químicos',B.ban,4,60,1,v=>v,'Ideal: 1 para cada 120 foliões.')}
+ <div class="row"><label class="tog"><input type="checkbox" id="bar" ${B.bar?'checked':''}> Bar do bloco (água e refri)</label><span class="money">${R(18000)}</span><span class="hint">Vende durante o desfile e segura o calor.</span></div>
+ <div class="row"><label class="tog"><input type="checkbox" id="cap2" ${B.cap2?'checked':''}> Capas de chuva</label><span class="money">R$ 2/un</span><span class="hint">Se chover, ninguém vai embora.</span></div>
+ ${nav(1,1,total()<=G.cash,total()<=G.cash?'Abrir as vendas':'Sem caixa para isso')}`,
+ ()=>`<h2>Vendas dos abadás</h2><p class="lead">Três lotes até a festa. O preço sobe a cada lote.</p><div class="lotes" id="lotes"></div><p id="sellTxt" class="lead"></p>${nav(0,1,false,'Ir para o desfile')}`,
+ ()=>`<h2>Dia de desfile</h2><p class="lead">${esc(B.name)} sai na Orla com ${ART[B.art].n} no trio.</p>
+ <div class="orla"><svg viewBox="0 0 600 170" id="orla"><rect width="600" height="170" fill="#0B3D74"/><rect y="0" width="600" height="58" fill="#3A2A66"/><rect y="58" width="600" height="70" fill="#2A2552"/><rect y="128" width="600" height="14" fill="#C9A15E"/>
+ ${Array.from({length:8},(_,i)=>`<g transform="translate(${30+i*78} 30)"><circle r="4" fill="#7A4A22"/>${[0,1,2,3,4].map(a=>`<ellipse rx="13" ry="4" cx="11" fill="#2E8B57" transform="rotate(${a*72})"/>`).join('')}</g>`).join('')}
+ <path d="M0 93 H600" stroke="#FFD21F" stroke-dasharray="14 12" stroke-width="3"/>
+ <g id="trio" transform="translate(-120 70)">${Array.from({length:14},(_,i)=>`<circle cx="${-14-(i%5)*12}" cy="${18+Math.floor(i/5)*14}" r="6" fill="${B.cols[i%3]}"/>`).join('')}<image href="trio.png" x="0" y="-62" width="124" height="110" transform="translate(124 0) scale(-1 1)"/></g></svg></div>
+ <div class="sat"><span>Satisfação</span><span class="pop"><i id="satB" style="width:${B.sat}%"></i></span><span id="satT">${B.sat}%</span></div>
+ <ul class="log" id="log" style="margin-top:12px"></ul>${nav(0,1,false,'Ver resultado')}`,
+ ()=>result()];
+function shirt(){const P='M62 14 Q100 46 138 14 L152 18 Q150 62 176 74 L170 208 Q100 222 30 208 L24 74 Q50 62 48 18Z';
+ return `<svg viewBox="0 0 200 224" aria-label="Prévia do abadá"><defs><linearGradient id="ab" x1="0" y1="0" x2="1" y2="1"><stop id="c1" offset="0"/><stop id="c2" offset=".5"/><stop id="c3" offset="1"/></linearGradient><clipPath id="cl"><path d="${P}"/></clipPath></defs>
+ <path d="${P}" fill="url(#ab)"/><g clip-path="url(#cl)"><g id="pat" opacity=".4" stroke="#20104A" stroke-width="5" fill="none" transform="matrix(1.35 0 0 2 -35 -290)"></g></g>
+ <path d="${P}" fill="none" stroke="#111" stroke-width="5"/><text x="100" y="92" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#fff" stroke="#20104A" stroke-width="3" paint-order="stroke">${esc(B.name).slice(0,18)}</text></svg>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rng(id,l,v,min,max,st,f,h){return `<div class="row"><label for="r-${id}">${l}</label><span class="money" id="o-${id}">${f(v)}</span><input type="range" id="r-${id}" data-k="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><span class="hint">${h}</span></div>`}
+const FMT={cap:v=>(+v).toLocaleString('pt-BR'),price:R,cord:v=>v,seg:v=>v,ban:v=>v};
+function render(){steps();$('stage').innerHTML=V[B.step]();cash();paint();
+ const T=['Escolha bem: o artista é metade da procura.','Cores fortes chamam atenção na Orla à noite.','Fique de olho nas proporções da dica de cada item.','Os lotes estão girando…','O trio saiu! Torça para não chover.',''];if(T[B.step])tip(T[B.step]);
+ if(B.step===3)sell();if(B.step===4){SOM.musica('bloco',{bpm:124});parade()}if(B.step===5){SOM.parar();const f=B.final;f.stars>=4?SOM.torcida():f.lucro<0&&SOM.vaia();window.CONTA&&CONTA.fim(f.pts,Math.min(100,f.ed),f.lucro>0)}window.scrollTo({top:0,behavior:'smooth'})}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.art){B.art=+b.dataset.art;render()}
+ else if(b.dataset.col){const[k,c]=b.dataset.col.split('|');B.cols[+k]=c;render()}
+ else if(b.dataset.pat){B.pat=b.dataset.pat;render()}
+ else if(b.dataset.go){B.step=Math.max(0,B.step+ +b.dataset.go);render()}
+ else if(b.id==='again'){G.ed++;newB();render()}
+ else if(b.id==='reset'){G={ed:1,rep:3,cash:400000};newB();render()}});
+$('stage').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){B[t.dataset.k]=+t.value;$('o-'+t.dataset.k).textContent=FMT[t.dataset.k](t.value);cash();const nb=document.querySelector('[data-go="1"]');if(nb){const ok=total()<=G.cash;nb.disabled=!ok;nb.textContent=ok?'Abrir as vendas':'Sem caixa para isso'}}
+ else if(t.id==='nm'){B.name=t.value||'Meu Bloco';const tx=document.querySelector('.shirt text');if(tx)tx.textContent=B.name.slice(0,18)}
+ else if(t.id==='prem'){B.premium=t.checked;cash()}else if(t.id==='bar'){B.bar=t.checked;cash()}else if(t.id==='cap2'){B.cap2=t.checked;cash()}});
+function demand(){const a=ART[B.art];const pf=Math.max(.08,Math.min(1.35,(470-B.price)/260));return 5000*(a.p/100)*pf*(B.premium?1.08:1)*(.85+G.rep*.06)}
+function sell(){const d=demand(),cap=B.cap,L=[{n:'1º lote',p:B.price*.85,q:Math.round(cap*.3)},{n:'2º lote',p:B.price,q:Math.round(cap*.4)},{n:'3º lote',p:B.price*1.15,q:cap-Math.round(cap*.3)-Math.round(cap*.4)}];
+ let left=Math.round(d*(.92+Math.random()*.16));B.sold=0;B.rev=0;const box=$('lotes');
+ L.forEach(l=>{l.s=Math.min(l.q,Math.max(0,left));left-=l.s;B.sold+=l.s;B.rev+=l.s*l.p});
+ box.innerHTML=L.map((l,i)=>`<div class="lote"><b><span>${l.n} · ${R(l.p)}</span><span id="lq${i}">0 / ${l.q.toLocaleString('pt-BR')}</span></b><span class="pop"><i id="lb${i}" style="width:0%;transition:width 1.2s ease-out ${i*1.1}s"></i></span></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>L.forEach((l,i)=>{$('lb'+i).style.width=(l.s/l.q*100)+'%';setTimeout(()=>$('lq'+i).textContent=`${l.s.toLocaleString('pt-BR')} / ${l.q.toLocaleString('pt-BR')}${l.s>=l.q?' · esgotado':''}`,1200+i*1100)})));
+ setTimeout(()=>{const pct=B.sold/cap;$('sellTxt').textContent=`Vendidos ${B.sold.toLocaleString('pt-BR')} de ${cap.toLocaleString('pt-BR')} abadás (${Math.round(pct*100)}%). Receita: ${R(B.rev)}.`;
+  tip(pct>.97?'Esgotou! Dava para cobrar mais caro, hein.':pct>.75?'Vendeu bem. Agora é cuidar da galera.':'Sobrou abadá. Preço alto ou artista com pouca procura.');const nb=document.querySelector('[data-go="1"]');if(nb)nb.disabled=false},3600)}
+function parade(){const n=Math.max(1,B.sold),r=(have,per)=>have*per/n;
+ const ev=[];const add=(t,d)=>ev.push({t,d});
+ const rc=r(B.cord,60),rs=r(B.seg,150),rb=r(B.ban,120);
+ add(`Concentração: ${n.toLocaleString('pt-BR')} foliões com o abadá de ${B.pat.toLowerCase()}.`,0);
+ add(rc>=1?'A corda andou firme, ninguém da pipoca entrou.':'Faltou cordeiro: a corda abriu e o bloco virou pipoca.',rc>=1?6:-14);
+ add(rs>=1?'Segurança atenta: um empurra-empurra foi resolvido na hora.':'Pouca segurança: confusão perto do Arco da Orla.',rs>=1?5:-12);
+ add(rb>=1?'Banheiros sem fila. Folião feliz.':'Fila enorme no banheiro. Teve gente desistindo.',rb>=1?5:-10);
+ const hot=Math.random()<.6;if(hot)add(B.bar?'Noite abafada: o bar vendeu água sem parar.':'Calor forte e nenhum bar no bloco.',B.bar?6:-9);
+ const rain=Math.random()<.35;if(rain)add(B.cap2?'Chuva rápida! As capas salvaram a festa.':'Chuva rápida e sem capa: parte do bloco foi embora.',B.cap2?4:-9);
+ add(`${ART[B.art].n} chamou o bloco pelo nome: "${B.name}!"`,ART[B.art].p>85?10:6);
+ if(B.premium)add('Abadá premium: elogio geral no tecido fresquinho.',4);
+ add('Dispersão no fim da Orla. Missão cumprida.',0);
+ B.events=ev;B.sat=62;B.bar_rev=B.bar?Math.round(n*(hot?19:12)):0;
+ const g=$('trio'),log=$('log');let i=0;const start=performance.now(),dur=ev.length*1100;
+ (function mv(ts){const k=Math.min(1,(ts-start)/dur);g.setAttribute('transform',`translate(${-120+k*740} 70)`);if(k<1)requestAnimationFrame(mv)})(start);
+ const tick=()=>{if(i>=ev.length){const nb=document.querySelector('[data-go="1"]');if(nb)nb.disabled=false;tip(B.sat>=75?'Que desfile! A Orla vai falar disso o ano todo.':'Deu para tirar lições para o ano que vem.');return}
+  const e=ev[i++];if(e.d>=5)SOM.uhuu();else if(e.d<0)SOM.vaiaCurta();B.sat=Math.max(0,Math.min(100,B.sat+e.d));const li=document.createElement('li');li.textContent=(e.d>0?'▲ ':e.d<0?'▼ ':'• ')+e.t;if(e.d)li.className=e.d>0?'pos':'neg';log.prepend(li);
+  $('satB').style.width=B.sat+'%';$('satT').textContent=B.sat+'%';setTimeout(tick,1100)};tick()}
+function result(){const t=total(),rev=B.rev+B.bar_rev,lucro=rev-t;const stars=Math.max(1,Math.min(5,Math.round((B.sat/100)*3+(lucro>0?1:0)+(B.sold/B.cap>.9?1:0))));const pts=Math.max(0,Math.round(lucro/100)+B.sat*20+stars*500);B.final={pts,lucro,stars,ed:G.ed};
+ G.cash=Math.max(150000,G.cash+lucro*.5+60000);G.rep=Math.max(1,Math.min(5,Math.round((G.rep+stars)/2+(stars>=4?.5:0))));
+ tip(lucro>0?'Deu lucro! Bora para a próxima edição.':'Prejuízo dessa vez. Ajuste preço e estrutura.');
+ return `<h2>${esc(B.name)}: fechamento</h2><p class="lead">Edição ${G.ed} com ${ART[B.art].n}.</p>
+ <div class="stars">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</div>
+ <dl class="res"><dt>Abadás vendidos</dt><dd>${B.sold.toLocaleString('pt-BR')} de ${B.cap.toLocaleString('pt-BR')}</dd><dt>Receita de abadás</dt><dd>${R(B.rev)}</dd><dt>Receita do bar</dt><dd>${R(B.bar_rev)}</dd><dt>Investimento</dt><dd>${R(t)}</dd><dt><b>Resultado</b></dt><dd class="${lucro<0?'neg':'pos'}">${R(lucro)}</dd><dt>Satisfação</dt><dd>${B.sat}%</dd><dt><b>Pontos no ranking</b></dt><dd>${pts.toLocaleString('pt-BR')}</dd></dl>
+ <p class="rk" id="eRank" hidden></p><button class="ghost" id="bSalvar" hidden>Entrar para salvar no ranking</button>
+ <p class="lead">Para a próxima edição: metade do lucro volta para o caixa, mais um patrocínio de ${R(60000)}. A reputação mexe na procura.</p>
+ <div class="nav"><button class="btn ghost" id="reset">Recomeçar do zero</button><button class="btn" id="again">Próxima edição</button></div>`}
+render();
+}
+</script>
+</body>
+</html>

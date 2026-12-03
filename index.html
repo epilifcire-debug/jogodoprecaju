@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Precaju · O Jogo</title>
-<meta name="description" content="Dois jogos do Precaju: corra pela Orla atrás do trio ou mande ver no ritmo em cima do trio.">
+<meta name="description" content="Os jogos do Precaju: corra pela Orla, mande ver no ritmo em cima do trio ou monte seu próprio bloco.">
 <meta name="theme-color" content="#120E3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -53,8 +53,7 @@ button{font:inherit;cursor:pointer}
 .top img{width:min(240px,58vw);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .top h1{font-size:clamp(28px,6vw,40px);line-height:1.05;color:var(--sun);margin-top:4px}
 .top p{margin:0;color:var(--mut);font-weight:800}
-.games{width:min(760px,94vw);margin:18px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-@media(max-width:560px){.games{grid-template-columns:minmax(0,1fr)}}
+.games{width:min(1100px,94vw);margin:18px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:end;min-height:230px;border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 0 0 3px var(--sun),0 14px 36px rgba(0,0,0,.45);transition:transform .18s}
 .card:hover{transform:translateY(-3px)}
 .card:active{transform:translateY(1px)}
@@ -72,6 +71,9 @@ button{font:inherit;cursor:pointer}
 .c2 .bg::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 200deg at 80% -10%,rgba(255,210,31,.16) 0 6deg,transparent 6deg 18deg)}
 .c2 .kid{width:85px;height:200px;background-image:url(danca.png);background-size:340px 200px;animation:dance .7s steps(4) infinite}
 @keyframes dance{to{background-position:-340px 0}}
+.c3 .bg{background:url(trio.png) 120% 40%/70% no-repeat,radial-gradient(80% 90% at 80% 30%,#FF8A00 0,#7C2D12 45%,#120E3A 100%)}
+.c3 .kid{width:60px;height:200px;background:url(garoto.png) center bottom/contain no-repeat;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
 .how{width:min(760px,94vw);margin:22px auto 0;text-align:center;color:var(--mut)}
 .how p{margin:6px 0}
 .inst{border:0;border-radius:999px;padding:10px 22px;min-height:48px;background:var(--sun);color:#3A1A00;font-family:"Lilita One";font-size:17px;box-shadow:0 4px 0 var(--org)}
@@ -82,7 +84,7 @@ footer a{color:var(--sun);text-decoration:none;font-weight:800}
 <header class="top">
 <img src="logo.png" alt="Pré-Caju">
 <h1>Escolha seu jogo</h1>
-<p>Uma conta só, um ranking da semana para cada jogo.</p>
+<p>Três jogos, uma conta só e um ranking da semana para cada jogo.</p>
 <div class="acct"><button class="chip" id="bRank">Ranking da semana</button><button class="chip" id="bConta">Entrar</button></div>
 </header>
 <main class="games">
@@ -96,13 +98,18 @@ footer a{color:var(--sun);text-decoration:none;font-weight:800}
 <span class="txt"><h2>Ritmo no Trio</h2><p>Suba no trio e acerte as batidas. Quanto maior o combo, mais a pipoca pula.</p><span class="go">Jogar</span></span>
 <span class="kid" role="img" aria-label="O garoto dançando"></span>
 </a>
+<a class="card c3" href="bloco.html">
+<span class="bg"></span><span class="shade"></span>
+<span class="txt"><h2>Monte seu Bloco</h2><p>Escolha o artista, desenhe o abadá, venda os lotes e coloque o bloco na Orla.</p><span class="go">Jogar</span></span>
+<span class="kid" role="img" aria-label="O garoto, dono do bloco"></span>
+</a>
 </main>
 <section class="how">
 <p id="inst" hidden><button class="inst" id="bInst">Instalar o jogo no celular</button></p>
 <p id="iosTip" hidden>No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
 <p style="font-size:13px">Artistas, músicas, marcas e patrocinadores dos jogos são fictícios.</p>
 </section>
-<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.11.0</span></footer>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.12.0</span></footer>
 <script>
 {
 const $=id=>document.getElementById(id);
