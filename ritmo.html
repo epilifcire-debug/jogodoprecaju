@@ -101,7 +101,7 @@ footer{text-align:center;padding:30px 16px 26px;color:var(--mut);font-size:13px}
 <p>A barra de animação mostra a galera: se ela zerar, o trio para. Ligue o som do aparelho.</p>
 <p style="font-size:13px">Músicas e artistas são fictícios; as batidas são geradas no próprio jogo.</p>
 </section>
-<footer>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.10.0</span></footer>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.11.0</span></footer>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -111,7 +111,7 @@ const SONGS=[
  {n:'Pula Atalaia',a:'Rei Tonho Batidão',bpm:118,root:57,prog:[0,7,9,5],seed:3,bars:28},
  {n:'Brisa do Caju',a:'Lua Dourada',bpm:128,root:60,prog:[0,5,9,7],seed:11,bars:30},
  {n:'Paredão na Orla',a:'Dudu Paredão',bpm:138,root:55,prog:[9,5,0,7],seed:23,bars:32}];
-const kid=new Image();kid.src='danca.png';const bgImg=new Image();bgImg.src='pista.jpg';
+const IM=s=>{const i=new Image();i.src=s;return i},ok=i=>i.complete&&i.naturalWidth;const kid=IM('danca.png'),bgImg=IM('pista.jpg'),palco=IM('palco.jpg'),galera=IM('galera-palco.png'),notas=IM('notas.png'),alvos=IM('alvos.png');
 let sel=0,diff=0,G=null,AC=null,raf=0;
 let best={};try{best=JSON.parse(localStorage.getItem('precaju-m3')||'{}')}catch(e){}
 $('songs').innerHTML=SONGS.map((s,i)=>`<button class="song" data-s="${i}" aria-pressed="${i===0}"><b>${s.n}</b><small>${s.a}</small><span>${s.bpm} bpm</span></button>`).join('');
@@ -156,21 +156,20 @@ function loop(){if(!G||G.over)return;if(AC)scheduler();const t=now(),sp=[300,360
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function draw(t,sp){const beat=60/G.song.bpm,ph=((t%beat)+beat)%beat/beat,pulse=1-ph;
  ctx.fillStyle='#120E3A';ctx.fillRect(0,0,W,H);
- // palco do trio + luzes
- const g=ctx.createLinearGradient(0,0,0,230);g.addColorStop(0,'#2A1F78');g.addColorStop(1,'#120E3A');ctx.fillStyle=g;ctx.fillRect(0,0,W,230);
- for(let i=0;i<6;i++){ctx.save();ctx.globalAlpha=.10+.12*pulse*(i%2?1:.5);ctx.fillStyle=LC[i%4];ctx.beginPath();const x=30+i*60;ctx.moveTo(x,0);ctx.lineTo(x-40+Math.sin(t+i)*30,230);ctx.lineTo(x+40+Math.sin(t+i)*30,230);ctx.fill();ctx.restore()}
- // garoto dançando
- if(kid.complete&&kid.naturalWidth){const k=G.hype/100,fr=Math.floor(Math.max(0,t)/beat)%4,b=Math.abs(Math.sin(t*Math.PI/beat))*5*(0.4+k),h=176,w=h*153/360;ctx.save();ctx.translate(W/2,192-b);ctx.drawImage(kid,fr*153,0,153,360,-w/2,-h,w,h);ctx.restore()}
- ctx.fillStyle='#FF8A00';rr(20,186,W-40,16,6);ctx.fill();ctx.fillStyle='#1E8BFF';rr(20,198,W-40,30,6);ctx.fill();
- for(let i=0;i<10;i++){ctx.fillStyle=(Math.floor(t/beat)+i)%2?'#FFD21F':'#fff';ctx.beginPath();ctx.arc(38+i*32,213,4,0,7);ctx.fill()}
- // pipoca pulando atrás das faixas
- const k=G.hype/100;for(let i=0;i<26;i++){const x=8+i*13.6,jump=Math.max(0,Math.sin(t*Math.PI*2/beat+i*.7))*14*k;ctx.fillStyle=['#F2541B','#7C3AED','#FFD21F','#22C1A8','#EC4899'][i%5];ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x,262-jump,7,0,7);ctx.fill();ctx.fillStyle='#4A2A14';ctx.beginPath();ctx.arc(x,250-jump,5,0,7);ctx.fill()}ctx.globalAlpha=1;
- if(bgImg.complete&&bgImg.naturalWidth){ctx.globalAlpha=.2;ctx.drawImage(bgImg,0,0,720,720*(H-230)/W,0,230,W,H-230);ctx.globalAlpha=1}
+ // palco com o show ao fundo
+ if(ok(palco)){ctx.drawImage(palco,0,0,W,W*371/720)}
+ const gg=ctx.createLinearGradient(0,150,0,270);gg.addColorStop(0,'rgba(18,14,58,0)');gg.addColorStop(1,'#120E3A');ctx.fillStyle=gg;ctx.fillRect(0,150,W,120);
+ ctx.fillStyle=`rgba(255,255,255,${.06*pulse})`;ctx.fillRect(0,0,W,185);
+ // garoto dançando no palco
+ if(ok(kid)){const k=G.hype/100,fr=Math.floor(Math.max(0,t)/beat)%4,b=Math.abs(Math.sin(t*Math.PI/beat))*5*(0.4+k),h=150,w=h*153/360;ctx.save();ctx.translate(W/2,178-b);ctx.drawImage(kid,fr*153,0,153,360,-w/2,-h,w,h);ctx.restore()}
+ // a galera na frente do palco, pulando conforme a animação
+ const k=G.hype/100;if(ok(galera)){const jump=Math.max(0,Math.sin(t*Math.PI*2/beat))*7*k,gw=W*1.35,gh=gw*262/1080;ctx.drawImage(galera,(W-gw)/2,150-jump,gw,gh)}
+ if(ok(bgImg)){ctx.globalAlpha=.16;ctx.drawImage(bgImg,0,0,720,720*(H-276)/W,0,276,W,H-276);ctx.globalAlpha=1}
  // faixas
- for(let l=0;l<4;l++){ctx.fillStyle=G.press[l]?'rgba(255,255,255,.10)':'rgba(255,255,255,.04)';rr(LX[l]-34,236,68,H-246,12);ctx.fill();if(G.press[l])G.press[l]--}
+ ctx.fillStyle='rgba(18,14,58,.55)';ctx.fillRect(0,272,W,H-272);for(let l=0;l<4;l++){ctx.fillStyle=G.press[l]?'rgba(255,255,255,.14)':'rgba(255,255,255,.05)';rr(LX[l]-34,276,68,H-286,12);ctx.fill();if(G.press[l])G.press[l]--}
  ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;
- for(let l=0;l<4;l++){ctx.beginPath();ctx.arc(LX[l],HIT,26,0,7);ctx.strokeStyle=LC[l];ctx.globalAlpha=.6+.4*pulse;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='14px "Lilita One"';ctx.textAlign='center';ctx.fillText(KEYS[l].toUpperCase(),LX[l],HIT+50)}
- for(const n of G.notes){if(n.done)continue;const y=HIT-(n.t-t)*sp;if(y<230)continue;if(y>H+30)continue;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(LX[n.l],y+4,22,0,7);ctx.fill();ctx.fillStyle=LC[n.l];ctx.beginPath();ctx.arc(LX[n.l],y,22,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(LX[n.l]-6,y-7,6,0,7);ctx.fill()}
+ for(let l=0;l<4;l++){const z=62+(G.press[l]?6:0);if(ok(alvos)){ctx.globalAlpha=.7+.3*pulse;ctx.drawImage(alvos,l*128,0,128,128,LX[l]-z/2,HIT-z/2,z,z)}else{ctx.beginPath();ctx.arc(LX[l],HIT,26,0,7);ctx.strokeStyle=LC[l];ctx.lineWidth=4;ctx.stroke()}ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='14px "Lilita One"';ctx.textAlign='center';ctx.fillText(KEYS[l].toUpperCase(),LX[l],HIT+50)}
+ for(const n of G.notes){if(n.done)continue;const y=HIT-(n.t-t)*sp;if(y<262)continue;if(y>H+30)continue;const z=50,fade=Math.min(1,(y-262)/30);ctx.globalAlpha=fade;if(ok(notas))ctx.drawImage(notas,n.l*128,0,128,128,LX[n.l]-z/2,y-z/2,z,z);else{ctx.fillStyle=LC[n.l];ctx.beginPath();ctx.arc(LX[n.l],y,22,0,7);ctx.fill()}ctx.globalAlpha=1}
  G.fx=G.fx.filter(f=>{f.life--;ctx.strokeStyle=f.c;ctx.globalAlpha=f.life/18;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,26+(18-f.life)*2,0,7);ctx.stroke();ctx.globalAlpha=1;return f.life>0});
  // HUD
  ctx.fillStyle='rgba(10,8,40,.75)';rr(8,8,W-70,44,12);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='18px "Lilita One"';ctx.fillText(G.score.toLocaleString('pt-BR'),18,30);ctx.font='12px Nunito';ctx.fillStyle='#C9C3F0';ctx.fillText(G.song.n,18,46);
