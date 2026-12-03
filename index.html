@@ -32,6 +32,8 @@ button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" defer></script>
 </head>
 <body>
 <style>
@@ -59,6 +61,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .big{border:0;border-radius:999px;padding:12px 28px;min-height:48px;background:var(--sun);color:#3A1A00;font-family:"Lilita One";font-size:20px;box-shadow:0 5px 0 var(--org);transition:transform .15s}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--org)}
+.acct{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--bg2);color:var(--sun);font-weight:800;font-size:14px;box-shadow:inset 0 0 0 2px rgba(255,210,31,.3)}
+.chip.on{background:var(--sun);color:#3A1A00}
+.rk{font-weight:800;color:#fff;margin:0}.rk b{color:var(--sun)}
+.ghost{background:transparent;border:0;color:var(--sun);font-weight:800;min-height:44px;text-decoration:underline;font-size:15px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,6,30,.78)}
+.modal[hidden]{display:none}
+.box{width:min(420px,100%);max-height:92svh;overflow:auto;background:var(--bg2);border-radius:22px;padding:20px;box-shadow:0 0 0 3px var(--sun),0 20px 50px rgba(0,0,0,.5);position:relative}
+.box h2{margin:0 0 4px;font-size:28px;line-height:1.1;color:var(--sun)}
+.box .sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px}
+.tabs{display:flex;gap:6px;margin:6px 0 14px}.tabs button{flex:1;min-height:44px;border-radius:12px;border:0;background:#2A2270;color:var(--mut);font-weight:800}.tabs button[aria-selected=true]{background:var(--sun);color:#3A1A00}
+.fld{display:grid;gap:4px;margin-bottom:12px;font-weight:800;font-size:14px}
+.fld input{min-height:48px;border-radius:12px;border:2px solid #2A2270;background:#140F45;color:var(--ink);padding:0 14px;font:16px Nunito,sans-serif}
+.fld input:focus{border-color:var(--sun);outline:none}
+.fld small{font-weight:600;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:4px 0 14px}.chk input{width:20px;height:20px;accent-color:var(--sun);flex:none;margin-top:2px}
+.err{color:#FF8A7A;font-weight:800;font-size:14px;min-height:20px;margin:0 0 8px}
+.wide{width:100%}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#2A2270;border-radius:12px;padding:8px 12px;font-weight:800}
+.list li.me{box-shadow:inset 0 0 0 2px var(--sun)}
+.list .pos{font-family:"Lilita One";font-size:20px;color:var(--mut);text-align:center}
+.list li:nth-child(1) .pos{color:#FFD21F}.list li:nth-child(2) .pos{color:#D9DEE8}.list li:nth-child(3) .pos{color:#E39B5B}
+.list .pts{color:var(--sun);white-space:nowrap}
+.empty{color:var(--mut);text-align:center;padding:20px 0}
 .stat{font-family:"Lilita One";font-size:44px;color:#fff;line-height:1}
 .pads{display:flex;gap:12px;justify-content:center;margin:14px auto 0;width:min(400px,94vw)}
 .pads button{flex:1;min-height:56px;border-radius:16px;border:0;background:var(--bg2);color:var(--sun);font-family:"Lilita One";font-size:22px;box-shadow:inset 0 0 0 2px rgba(255,210,31,.35)}
@@ -68,6 +96,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <header class="top">
 <img src="logo.png" alt="Pré-Caju">
 <p class="mode">Corrida do Circuito<small>O jogo do Precaju</small></p>
+<div class="acct"><button class="chip" id="bRank">Ranking da semana</button><button class="chip" id="bConta">Entrar</button></div>
 </header>
 <main>
 <div class="cab">
@@ -91,6 +120,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <h2 id="eWhy">O trio foi embora!</h2>
 <div class="stat" id="eScore">0</div>
 <p id="eInfo"></p>
+<p class="rk" id="eRank" hidden></p>
+<button class="ghost" id="bSalvar" hidden>Entrar para salvar no ranking</button>
 <button class="big" id="bAgain">Correr de novo</button>
 </div>
 </div>
@@ -122,7 +153,31 @@ footer a{color:var(--sun);text-decoration:none;font-weight:800}
 <p id="inst" hidden><button class="big" id="bInst" style="font-size:17px;padding:10px 22px">Instalar o jogo no celular</button></p>
 <p id="iosTip" hidden style="font-size:14px">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
 </section>
-<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.7.0</span></footer>
+<div class="modal" id="mConta" hidden role="dialog" aria-modal="true" aria-labelledby="tConta"><div class="box">
+<button class="x" data-close aria-label="Fechar">×</button>
+<h2 id="tConta">Sua conta</h2><p class="sub">Para seu score entrar no ranking da semana.</p>
+<div id="vSaida" hidden><p class="rk">Você está como <b id="meNome"></b>.</p><p class="sub" style="margin-top:6px">Seus scores entram automaticamente no ranking.</p><button class="big wide" id="bSair" style="font-size:18px">Sair da conta</button></div>
+<div id="vForms">
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="in">Entrar</button><button role="tab" aria-selected="false" data-tab="up">Criar conta</button></div>
+<form id="fIn" novalidate>
+<label class="fld">Usuário ou e-mail<input id="inUser" autocomplete="username" autocapitalize="none" required></label>
+<label class="fld">Senha<input id="inPass" type="password" autocomplete="current-password" required></label>
+<p class="err" id="inErr" aria-live="polite"></p><button class="big wide" type="submit">Entrar</button>
+</form>
+<form id="fUp" novalidate hidden>
+<label class="fld">Apelido no ranking<input id="upUser" autocomplete="username" autocapitalize="none" maxlength="16" required><small>3 a 16 letras, números ou _ (sem espaço). Aparece para todo mundo.</small></label>
+<label class="fld">Senha<input id="upPass" type="password" autocomplete="new-password" minlength="6" required><small>Pelo menos 6 caracteres.</small></label>
+<label class="fld">E-mail (opcional)<input id="upMail" type="email" autocomplete="email"><small>Só se quiser entrar também pelo e-mail. Não aparece no ranking.</small></label>
+<label class="chk"><input type="checkbox" id="upOk"> Tenho 12 anos ou mais, ou meu responsável autorizou o cadastro.</label>
+<p class="err" id="upErr" aria-live="polite"></p><button class="big wide" type="submit">Criar conta</button>
+</form></div></div></div>
+<div class="modal" id="mRank" hidden role="dialog" aria-modal="true" aria-labelledby="tRank"><div class="box">
+<button class="x" data-close aria-label="Fechar">×</button>
+<h2 id="tRank">Ranking da semana</h2><p class="sub" id="rkSem">Zera toda segunda-feira.</p>
+<ol class="list" id="rkList"><li class="empty">Carregando…</li></ol>
+<p class="sub" style="margin:12px 0 0">Vale o melhor score de cada jogador na semana.</p>
+</div></div>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.8.0</span></footer>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -176,7 +231,7 @@ function hit(o){const k=o.k;
  else{const loss={cart:30,crowd:40,rope:50}[k];S.pts=Math.max(-Math.floor(S.dist),S.pts-loss);S.stun=42;S.gap+=13;S.heat-=5;S.shake=18;S.hurt=24;pop((k==='rope'?'Corda! ':k==='cart'?'Isopor! ':'Ops! ')+'-'+loss,'#FF6B5B')}}
 function end(why,won){S.over=1;cancelAnimationFrame(raf);const sc=Math.floor(S.dist)+S.pts;const nb=sc>best;if(nb){best=sc;try{localStorage.setItem('precaju-m1-best',best)}catch(e){}}
  $('eImg').hidden=!!won;$('eDance').hidden=!won;
- $('eWhy').textContent=why;$('eScore').textContent=sc+' pts';$('eInfo').textContent=(won?'Os três dias de festa, do começo ao fim. ':`${Math.floor(S.dist)} m, no ${DAYS[S.day].d.toLowerCase()}. `)+(nb?'Novo recorde!':`Recorde: ${best} pts`);$('ovEnd').hidden=false;$('bAgain').focus()}
+ $('eWhy').textContent=why;RANK.fim(sc,Math.floor(S.dist),!!won);$('eScore').textContent=sc+' pts';$('eInfo').textContent=(won?'Os três dias de festa, do começo ao fim. ':`${Math.floor(S.dist)} m, no ${DAYS[S.day].d.toLowerCase()}. `)+(nb?'Novo recorde!':`Recorde: ${best} pts`);$('ovEnd').hidden=false;$('bAgain').focus()}
 /* ---------- desenho ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function scene(){
@@ -242,6 +297,55 @@ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$
 $('bInst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('inst').hidden=true};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(/iphone|ipad/i.test(navigator.userAgent)&&!standalone)$('iosTip').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- conta e ranking (Supabase) ---------- */
+const RANK=(()=>{
+ const C=window.PRECAJU_CONFIG||{};let sb=null,user=null,nome='',pend=null;
+ const dom='@jogadores.jogodoprecaju.efcsys.com';
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const on=()=>!!sb;
+ function init(){if(!C.SUPABASE_URL||!window.supabase){$('bRank').hidden=true;$('bConta').hidden=true;return}
+  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  sb.auth.getSession().then(({data})=>set(data.session));sb.auth.onAuthStateChange((_e,s)=>set(s))}
+ function set(s){user=s?.user||null;nome=user?.user_metadata?.apelido||'';$('bConta').textContent=user?nome:'Entrar';$('bConta').classList.toggle('on',!!user);
+  if(user&&pend){const p=pend;pend=null;salvar(p)}}
+ function abrir(id){$(id).hidden=false;$(id).querySelector('input,button:not(.x)')?.focus()}
+ function fechar(id){$(id).hidden=true}
+ document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))fechar(m.id)})});
+ addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal:not([hidden])').forEach(m=>fechar(m.id))});
+ function conta(){ $('vSaida').hidden=!user;$('vForms').hidden=!!user;if(user)$('meNome').textContent=nome;abrir('mConta')}
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const up=b.dataset.tab==='up';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$('fIn').hidden=up;$('fUp').hidden=!up;(up?$('upUser'):$('inUser')).focus()});
+ const busy=(f,v)=>{const b=f.querySelector('[type=submit]');b.disabled=v;b.style.opacity=v?.6:1};
+ $('fIn').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('inErr');err.textContent='';let u=$('inUser').value.trim(),p=$('inPass').value;
+  if(!u||!p){err.textContent='Preencha usuário (ou e-mail) e senha.';return}busy(f,1);
+  try{if(u.includes('@')){const r=await sb.rpc('apelido_por_email',{p_email:u});if(r.error)throw r.error;if(!r.data){err.textContent='Nenhuma conta com esse e-mail.';return}u=r.data}
+   const r=await sb.auth.signInWithPassword({email:u.toLowerCase()+dom,password:p});if(r.error){err.textContent='Usuário ou senha incorretos.';return}
+   fechar('mConta');f.reset()}catch(x){err.textContent='Sem conexão com o ranking agora. Tente de novo.'}finally{busy(f,0)}};
+ $('fUp').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('upErr');err.textContent='';const u=$('upUser').value.trim(),p=$('upPass').value,m=$('upMail').value.trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){err.textContent='Apelido: 3 a 16 letras, números ou _.';$('upUser').focus();return}
+  if(p.length<6){err.textContent='A senha precisa de pelo menos 6 caracteres.';$('upPass').focus();return}
+  if(m&&!/^\S+@\S+\.\S+$/.test(m)){err.textContent='Esse e-mail não parece válido.';$('upMail').focus();return}
+  if(!$('upOk').checked){err.textContent='Confirme a idade ou a autorização do responsável.';return}
+  busy(f,1);try{const l=await sb.rpc('apelido_livre',{p_apelido:u});if(l.error)throw l.error;if(!l.data){err.textContent='Esse apelido já está em uso.';return}
+   if(m){const q=await sb.rpc('apelido_por_email',{p_email:m});if(q.data){err.textContent='Esse e-mail já tem conta. Use a aba Entrar.';return}}
+   const r=await sb.auth.signUp({email:u.toLowerCase()+dom,password:p,options:{data:{apelido:u,email_contato:m||null}}});
+   if(r.error){err.textContent='Não deu para criar a conta: '+r.error.message;return}
+   if(!r.data.session){const s=await sb.auth.signInWithPassword({email:u.toLowerCase()+dom,password:p});if(s.error){err.textContent='Conta criada, mas o login automático falhou. Tente entrar.';return}}
+   fechar('mConta');f.reset()}catch(x){err.textContent='Sem conexão com o ranking agora. Tente de novo.'}finally{busy(f,0)}};
+ $('bSair').onclick=async()=>{await sb.auth.signOut();fechar('mConta')};
+ async function ranking(){abrir('mRank');const L=$('rkList');L.innerHTML='<li class="empty">Carregando…</li>';
+  const d=new Date(),seg=new Date(d);seg.setDate(d.getDate()-((d.getDay()+6)%7));const dom2=new Date(seg);dom2.setDate(seg.getDate()+6);const f=x=>x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  $('rkSem').textContent=`Semana de ${f(seg)} a ${f(dom2)}. Zera toda segunda-feira.`;
+  const r=await sb.rpc('ranking_semanal',{p_limite:50});if(r.error){L.innerHTML='<li class="empty">Não deu para carregar o ranking agora.</li>';return}
+  L.innerHTML=r.data.length?r.data.map(x=>`<li class="${x.eu?'me':''}"><span class="pos">${+x.posicao}º</span><span>${esc(x.apelido)}</span><span class="pts">${(+x.pontos).toLocaleString('pt-BR')} pts</span></li>`).join(''):'<li class="empty">Ninguém pontuou ainda esta semana. Seja o primeiro!</li>'}
+ async function salvar(p){if(!on())return;$('eRank').hidden=false;$('eRank').textContent='Salvando no ranking…';$('bSalvar').hidden=true;
+  const r=await sb.rpc('registrar_partida',{p_pontos:p.pts,p_metros:Math.min(2400,p.m),p_venceu:p.w});
+  if(r.error){$('eRank').textContent=/aguarde/.test(r.error.message)?'Calma! Espere uns segundos entre as partidas para salvar.':'Não deu para salvar no ranking agora.';return}
+  const x=r.data?.[0];$('eRank').innerHTML=x?`Ranking da semana: você está em <b>${+x.posicao}º</b> (melhor: ${(+x.melhor).toLocaleString('pt-BR')} pts)`:'Score salvo!'}
+ function fim(pts,m,w){$('eRank').hidden=true;$('bSalvar').hidden=true;if(!on())return;const p={pts,m,w};
+  if(user)salvar(p);else{pend=null;$('bSalvar').hidden=false;$('bSalvar').onclick=()=>{pend=p;conta()}}}
+ $('bConta').onclick=()=>on()&&conta();$('bRank').onclick=()=>on()&&ranking();
+ addEventListener('load',init);return{fim}
+})();
 reset();IMG.bg.onload=()=>{if(!S.t)draw()};draw();
 }
 </script>
