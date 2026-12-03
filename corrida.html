@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <link rel="stylesheet" href="conta.css">
 <script src="config.js"></script>
+<script src="som.js"></script>
 <script src="conta.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" defer></script>
 </head>
@@ -138,7 +139,7 @@ footer a{color:var(--sun);text-decoration:none;font-weight:800}
 <p id="inst" hidden><button class="big" id="bInst" style="font-size:17px;padding:10px 22px">Instalar o jogo no celular</button></p>
 <p id="iosTip" hidden style="font-size:14px">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
 </section>
-<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.9.0</span></footer>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><span class="ver">v0.10.0</span></footer>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -147,7 +148,7 @@ const lx=i=>RL+LW*(i+.5);
 const img=s=>{const i=new Image();i.src=s;return i};
 const IMG={bg:img('pista.jpg'),run:img('corre.png'),dance:img('danca.png'),it:img('itens.png'),trio:img('trio.png'),cart:img('isopor.png'),crowd:img('galera.png'),rope:img('corda.png')};
 const ok=i=>i.complete&&i.naturalWidth;
-const DAYS=[{d:'Sexta',a:'Rei Tonho Batidão',c:'#FF8A00',s:3.2,at:0},{d:'Sábado',a:'Lua Dourada',c:'#FFD21F',s:4.1,at:700},{d:'Domingo',a:'Dudu Paredão',c:'#1E8BFF',s:5,at:1500}];
+const DAYS=[{d:'Sexta',a:'Rei Tonho Batidão',c:'#FF8A00',s:3.2,at:0,bpm:118},{d:'Sábado',a:'Lua Dourada',c:'#FFD21F',s:4.1,at:700,bpm:128},{d:'Domingo',a:'Dudu Paredão',c:'#1E8BFF',s:5,at:1500,bpm:138}];
 const GOAL=2400;
 const $=id=>document.getElementById(id);
 let S=null,last=0,raf=0,hudT=0,best=0;
@@ -182,15 +183,15 @@ function step(dt){
  S.gap=Math.max(0,Math.min(100,S.gap));S.heat=Math.max(0,Math.min(100,S.heat));
  if(S.gap>=100)end('O trio foi embora sem você!');else if(S.heat<=0)end('Calor demais! Beba água.');
 }
-function celebrate(nd){S.doneDay=DAYS[S.day].d;S.pts+=300;S.party=170;S.obj=[];S.pops=[];S.stun=0;S.heat=Math.min(100,S.heat+35);S.gap=Math.max(15,S.gap-20);if(!S.won)S.day=nd}
+function celebrate(nd){SOM.torcida();if(!S.won&&DAYS[nd])SOM.tempo(DAYS[nd].bpm);S.doneDay=DAYS[S.day].d;S.pts+=300;S.party=170;S.obj=[];S.pops=[];S.stun=0;S.heat=Math.min(100,S.heat+35);S.gap=Math.max(15,S.gap-20);if(!S.won)S.day=nd}
 function pop(t,c){S.pops.push({t:45,txt:t,c,x:S.px})}
 function hit(o){const k=o.k;
  if(k==='water'){S.heat+=26;o.gone=1;pop('+água','#7FD3FF')}
  else if(k==='shirt'){S.pts+=50;S.gap-=9;o.gone=1;pop('+50','#FFD21F')}
- else if(k==='star'){S.turbo=220;o.gone=1;pop('TURBO!','#FF8A00')}
+ else if(k==='star'){SOM.uhuu();S.turbo=220;o.gone=1;pop('TURBO!','#FF8A00')}
  else if(S.turbo){S.pts+=20;o.gone=1;pop('+20','#fff')}
- else{const loss={cart:30,crowd:40,rope:50}[k];S.pts=Math.max(-Math.floor(S.dist),S.pts-loss);S.stun=42;S.gap+=13;S.heat-=5;S.shake=18;S.hurt=24;pop((k==='rope'?'Corda! ':k==='cart'?'Isopor! ':'Ops! ')+'-'+loss,'#FF6B5B')}}
-function end(why,won){S.over=1;cancelAnimationFrame(raf);const sc=Math.floor(S.dist)+S.pts;const nb=sc>best;if(nb){best=sc;try{localStorage.setItem('precaju-m1-best',best)}catch(e){}}
+ else{SOM.vaiaCurta();const loss={cart:30,crowd:40,rope:50}[k];S.pts=Math.max(-Math.floor(S.dist),S.pts-loss);S.stun=42;S.gap+=13;S.heat-=5;S.shake=18;S.hurt=24;pop((k==='rope'?'Corda! ':k==='cart'?'Isopor! ':'Ops! ')+'-'+loss,'#FF6B5B')}}
+function end(why,won){S.over=1;SOM.parar();won?SOM.torcida():SOM.vaia();cancelAnimationFrame(raf);const sc=Math.floor(S.dist)+S.pts;const nb=sc>best;if(nb){best=sc;try{localStorage.setItem('precaju-m1-best',best)}catch(e){}}
  $('eImg').hidden=!!won;$('eDance').hidden=!won;
  $('eWhy').textContent=why;window.CONTA&&CONTA.fim(sc,Math.floor(S.dist),!!won);$('eScore').textContent=sc+' pts';$('eInfo').textContent=(won?'Os três dias de festa, do começo ao fim. ':`${Math.floor(S.dist)} m, no ${DAYS[S.day].d.toLowerCase()}. `)+(nb?'Novo recorde!':`Recorde: ${best} pts`);$('ovEnd').hidden=false;$('bAgain').focus()}
 /* ---------- desenho ---------- */
@@ -246,8 +247,8 @@ function draw(){
 }
 function hud(){$('hDist').textContent=Math.floor(S.dist)+' m';$('hDay').textContent=DAYS[S.day].d;$('hPts').textContent=(Math.floor(S.dist)+S.pts)+' pts';$('hHeat').style.width=S.heat+'%';$('hGap').style.width=(100-S.gap)+'%'}
 function loop(ts){const dt=Math.min(3,(ts-last)/16.67||1);last=ts;if(!S.paused&&!S.over){step(dt);if(!S.over)draw();if(ts-hudT>100){hud();hudT=ts}}if(!S.over)raf=requestAnimationFrame(loop)}
-function start(){reset();['ovStart','ovEnd','ovPause'].forEach(i=>$(i).hidden=true);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function pause(v){if(!S||S.over)return;S.paused=v;$('ovPause').hidden=!v;if(!v)last=performance.now()}
+function start(){reset();SOM.musica('corrida',{bpm:DAYS[0].bpm});['ovStart','ovEnd','ovPause'].forEach(i=>$(i).hidden=true);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function pause(v){if(!S||S.over)return;S.paused=v;v?SOM.parar():SOM.musica('corrida',{bpm:DAYS[S.day].bpm});$('ovPause').hidden=!v;if(!v)last=performance.now()}
 $('bPlay').onclick=start;$('bAgain').onclick=start;$('bPause').onclick=()=>pause(!S?.paused);$('bResume').onclick=()=>pause(false);
 $('bL').onclick=()=>move(-1);$('bR').onclick=()=>move(1);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){move(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){move(1);e.preventDefault()}else if(k==='p'||k==='escape')pause(!S?.paused);else if((k==='enter'||k===' ')&&(!S||S.over)){start();e.preventDefault()}});

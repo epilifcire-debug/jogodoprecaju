@@ -42,6 +42,7 @@ button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--sun);o
 </style>
 <link rel="stylesheet" href="conta.css">
 <script src="config.js"></script>
+<script src="som.js"></script>
 <script src="conta.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" defer></script>
 </head>
@@ -100,7 +101,7 @@ footer{text-align:center;padding:30px 16px 26px;color:var(--mut);font-size:13px}
 <p>A barra de animação mostra a galera: se ela zerar, o trio para. Ligue o som do aparelho.</p>
 <p style="font-size:13px">Músicas e artistas são fictícios; as batidas são geradas no próprio jogo.</p>
 </section>
-<footer>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.9.0</span></footer>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.10.0</span></footer>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -137,7 +138,7 @@ function scheduler(){const s=G.song,step=60/s.bpm/4;while(G.t0+nextStep*step<AC.
  if([0,3,6,10,12].includes(i))bass(t,ch-24,.18);if(bar>=2&&(i===2||i===6||i===10||i===14))stab(t,ch);nextStep++}}
 /* ---------- jogo ---------- */
 function start(){
- try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();NB=NB||noiseBuf();if(!master){master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}}catch(e){AC=null}
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();NB=NB||noiseBuf();if(!master){master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);SOM.aoMudar(v=>master.gain.setTargetAtTime(v?0:.55,AC.currentTime,.05))}master.gain.value=SOM.mudo?0:.55;}catch(e){AC=null}
  const song=SONGS[sel],ch=chart(song);G={song,ch,notes:ch.notes.map(n=>({...n})),t0:(AC?AC.currentTime:performance.now()/1000)+.6,score:0,combo:0,max:0,per:0,good:0,miss:0,hype:60,fx:[],press:[0,0,0,0],judge:null,over:false};
  nextStep=0;$('ovMenu').hidden=true;$('ovEnd').hidden=true;$('bStop').hidden=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 const now=()=>(AC?AC.currentTime:performance.now()/1000)-G.t0;
@@ -145,9 +146,9 @@ function hit(l){if(!G||G.over)return;G.press[l]=10;timbal(l);const t=now();let b
  for(let i=0;i<G.notes.length;i++){const n=G.notes[i];if(n.done||n.l!==l)continue;const d=Math.abs(n.t-t);if(d<bd){bd=d;bi=i}if(n.t-t>.2)break}
  if(bi<0){G.combo=0;G.hype=Math.max(0,G.hype-2);return}
  const n=G.notes[bi];n.done=1;const perf=bd<.06;const mult=1+Math.min(3,Math.floor(G.combo/10));
- G.score+=(perf?300:120)*mult;G.combo++;G.max=Math.max(G.max,G.combo);perf?G.per++:G.good++;G.hype=Math.min(100,G.hype+(perf?3:1.5));
+ G.score+=(perf?300:120)*mult;G.combo++;G.missRun=0;if([10,25,50,100,150,200].includes(G.combo))SOM.torcida();else if(perf&&G.combo%8===0)SOM.uhuu();G.max=Math.max(G.max,G.combo);perf?G.per++:G.good++;G.hype=Math.min(100,G.hype+(perf?3:1.5));
  G.judge={t:perf?'Perfeito!':'Bom',c:perf?'#FFD21F':'#7FD3FF',life:30};G.fx.push({x:LX[l],y:HIT,life:18,c:LC[l]})}
-function miss(){G.combo=0;G.miss++;G.hype=Math.max(0,G.hype-[4,6,8][diff]);G.judge={t:'Errou',c:'#FF6B5B',life:24}}
+function miss(){G.combo=0;G.missRun=(G.missRun||0)+1;if(G.missRun===3)SOM.vaia();G.miss++;G.hype=Math.max(0,G.hype-[4,6,8][diff]);G.judge={t:'Errou',c:'#FF6B5B',life:24}}
 function loop(){if(!G||G.over)return;if(AC)scheduler();const t=now(),sp=[300,360,420][diff];
  for(const n of G.notes)if(!n.done&&t-n.t>.15){n.done=1;n.missed=1;miss()}
  if(G.hype<=0)return finish(false);if(t>G.ch.end+1)return finish(true);
@@ -179,10 +180,10 @@ function draw(t,sp){const beat=60/G.song.bpm,ph=((t%beat)+beat)%beat/beat,pulse=
  const pr=Math.min(1,Math.max(0,t/G.ch.end));ctx.fillStyle='#FFD21F';ctx.fillRect(0,H-4,W*pr,4);
  if(G.judge&&G.judge.life-->0){ctx.globalAlpha=Math.min(1,G.judge.life/10);ctx.fillStyle=G.judge.c;ctx.font='30px "Lilita One"';ctx.textAlign='center';ctx.fillText(G.judge.t,W/2,420);ctx.globalAlpha=1}
  if(t<0){ctx.fillStyle='#fff';ctx.font='26px "Lilita One"';ctx.textAlign='center';ctx.fillText('Prepara…',W/2,420)}}
-function finish(ok){G.over=true;cancelAnimationFrame(raf);if(master&&AC){master.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>master&&master.gain.setValueAtTime(.55,AC.currentTime),400)}
+function finish(ok){G.over=true;cancelAnimationFrame(raf);if(master&&AC){master.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>master&&master.gain.setValueAtTime(SOM.mudo?0:.55,AC.currentTime),400)}
  $('bStop').hidden=true;const tot=G.ch.notes.length,acc=tot?Math.round((G.per+G.good*.6)/tot*100):0;const rk=!ok?'—':acc>=92?'S':acc>=80?'A':acc>=65?'B':acc>=45?'C':'D';
  const key=sel+'-'+diff,nb=ok&&G.score>(best[key]||0);if(nb){best[key]=G.score;try{localStorage.setItem('precaju-m3',JSON.stringify(best))}catch(e){}}
- $('eTitle').textContent=ok?(acc>=80?'A Orla foi abaixo!':'Show entregue!'):'A galera desanimou…';$('eGrade').textContent=rk;window.CONTA&&G.score>0&&CONTA.fim(G.score,Math.min(600,tot),!!ok);
+ $('eTitle').textContent=ok?(acc>=80?'A Orla foi abaixo!':'Show entregue!'):'A galera desanimou…';$('eGrade').textContent=rk;if(!ok)SOM.vaia();else if(acc>=65)SOM.torcida();window.CONTA&&G.score>0&&CONTA.fim(G.score,Math.min(600,tot),!!ok);
  $('eRes').innerHTML=`<dt>Pontos</dt><dd>${G.score.toLocaleString('pt-BR')}</dd><dt>Precisão</dt><dd>${acc}%</dd><dt>Perfeitos</dt><dd>${G.per}</dd><dt>Bons</dt><dd>${G.good}</dd><dt>Erros</dt><dd>${G.miss}</dd><dt>Maior combo</dt><dd>${G.max}x</dd>`;
  $('eBest').textContent=nb?'Novo recorde nesta música!':best[key]?'Recorde: '+best[key].toLocaleString('pt-BR'):'';$('ovEnd').hidden=false}
 $('bPlay').onclick=start;$('bMenu').onclick=()=>{$('ovEnd').hidden=true;$('ovMenu').hidden=false};
