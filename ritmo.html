@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Corra pela Orla de Atalaia atrás do trio. O jogo do Precaju.">
+<meta name="theme-color" content="#120E3A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Precaju">
+<meta property="og:title" content="Precaju · O Jogo">
+<meta property="og:description" content="Corra pela Orla de Atalaia atrás do trio.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jogodoprecaju.efcsys.com/">
+<meta property="og:site_name" content="Precaju · O Jogo">
+<meta property="og:image" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jogodoprecaju.efcsys.com/icons/og.jpg?v=2">
+<title>Precaju · Ritmo no Trio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: em cima do trio, som alto, a galera respondendo a cada batida.
+   IDEA: o painel do trio elétrico: pista de notas + a pipoca pulando lá embaixo.
+   PICTURE: o próprio jogo, com o garoto dançando no trio.
+   COLOUR/TYPE: azul do logo, sol amarelo/laranja, noite índigo; Lilita One + Nunito.
+   LAYOUT: logo, gabinete do jogo, escolha de música, como jogar, rodapé. */
+:root{color-scheme:dark;--bg:#120E3A;--bg2:#1C1652;--bg3:#2A2270;--ink:#FFF7E6;--mut:#C9C3F0;--blue:#1E8BFF;--sun:#FFD21F;--org:#FF8A00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2A1F78 0,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="conta.css">
+<script src="config.js"></script>
+<script src="conta.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" defer></script>
+</head>
+<body data-jogo="ritmo">
+<style>
+.top{display:flex;flex-direction:column;align-items:center;padding:14px 16px 4px;gap:2px}
+.top img{width:min(200px,46vw);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.mode{font-family:"Lilita One";font-size:22px;color:var(--sun);margin:0;text-align:center}
+.mode small{display:block;font:700 13px Nunito;color:var(--mut)}
+.cab{width:min(400px,94vw,calc((100svh - 240px)*.5625 + 16px));min-width:min(280px,94vw);margin:8px auto 0;border-radius:22px;padding:8px;background:linear-gradient(180deg,var(--blue),#0F5FC4);box-shadow:0 0 0 4px var(--sun),0 14px 40px rgba(0,0,0,.5)}
+.screen{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#0b0930}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:rgba(14,10,50,.9);overflow:auto}
+.ov[hidden]{display:none}.ov h2{margin:0;font-size:28px;line-height:1.05;color:var(--sun)}.ov p{margin:0;color:var(--mut);max-width:32ch}
+.songs{display:grid;gap:8px;width:100%;max-width:300px}
+.song{border:2px solid transparent;border-radius:14px;padding:10px 14px;background:var(--bg3);color:var(--ink);text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 8px}
+.song b{font-family:"Lilita One";font-weight:400;font-size:18px}.song small{color:var(--mut);grid-column:1}.song span{grid-row:1/3;grid-column:2;align-self:center;color:var(--sun);font-weight:800;font-size:13px;white-space:nowrap}
+.song[aria-pressed=true]{border-color:var(--sun);background:#352B86}
+.diff{display:flex;gap:6px}.diff button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--bg3);background:transparent;color:var(--mut);font-weight:800}.diff button[aria-pressed=true]{background:var(--sun);color:#3A1A00;border-color:var(--sun)}
+.big{border:0;border-radius:999px;padding:12px 28px;min-height:48px;background:var(--sun);color:#3A1A00;font-family:"Lilita One";font-size:20px;box-shadow:0 5px 0 var(--org)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--org)}
+.rank{font-family:"Lilita One";font-size:72px;line-height:1;color:#fff}
+.res{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-weight:700;width:100%;max-width:240px}.res dd{margin:0;text-align:right;color:var(--sun)}
+.stop{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,8,40,.75);color:#fff;font-size:16px}
+.how{width:min(560px,92vw);margin:24px auto 0}.how h2{font-size:24px;margin:0 0 6px;color:var(--sun)}.how p{color:var(--mut);margin:6px 0}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;border-radius:7px;background:var(--bg3);color:var(--sun);font-weight:800;text-align:center}
+footer{text-align:center;padding:30px 16px 26px;color:var(--mut);font-size:13px}footer a{color:var(--sun);text-decoration:none;font-weight:800}
+</style>
+<header class="top"><img src="logo.png" alt="Pré-Caju"><p class="mode">Ritmo no Trio<small>O jogo do Precaju</small></p>
+<div class="acct"><a class="chip" href="./">← Jogos</a><button class="chip" id="bRank">Ranking da semana</button><button class="chip" id="bConta">Entrar</button></div></header>
+<main>
+<div class="cab"><div class="screen">
+<canvas id="cv" aria-label="Jogo Ritmo no Trio"></canvas>
+<button class="stop" id="bStop" aria-label="Parar a música" hidden>■</button>
+<div class="ov" id="ovMenu">
+<h2>Suba no trio!</h2>
+<p>Acerte as batidas quando as notas chegarem nos círculos. Quanto melhor o combo, mais a galera pula.</p>
+<div class="songs" id="songs"></div>
+<div class="diff" id="diff"><button data-d="0" aria-pressed="true">Fácil</button><button data-d="1" aria-pressed="false">Normal</button><button data-d="2" aria-pressed="false">Difícil</button></div>
+<button class="big" id="bPlay">Tocar</button>
+</div>
+<div class="ov" id="ovEnd" hidden>
+<h2 id="eTitle">Que show!</h2>
+<div class="rank" id="eGrade">A</div>
+<dl class="res" id="eRes"></dl>
+<p id="eBest"></p>
+<p class="rk" id="eRank" hidden></p>
+<button class="ghost" id="bSalvar" hidden>Entrar para salvar no ranking</button>
+<button class="big" id="bMenu">Escolher outra música</button>
+</div>
+</div></div>
+</main>
+<section class="how">
+<h2>Como jogar</h2>
+<p>Toque nas quatro faixas da tela, ou use <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> no teclado. Acertar no tempo dá <b>Perfeito</b>; um pouco antes ou depois, <b>Bom</b>.</p>
+<p>A barra de animação mostra a galera: se ela zerar, o trio para. Ligue o som do aparelho.</p>
+<p style="font-size:13px">Músicas e artistas são fictícios; as batidas são geradas no próprio jogo.</p>
+</section>
+<footer>by: <a href="https://www.efcsys.com">efcsys</a><br><span style="opacity:.75">v0.9.0</span></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');const W=360,H=640,HIT=560,LX=[63,141,219,297],LC=['#1E8BFF','#FFD21F','#FF8A00','#A855F7'],KEYS=['d','f','j','k'];
+(function(){const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)})();
+const SONGS=[
+ {n:'Pula Atalaia',a:'Rei Tonho Batidão',bpm:118,root:57,prog:[0,7,9,5],seed:3,bars:28},
+ {n:'Brisa do Caju',a:'Lua Dourada',bpm:128,root:60,prog:[0,5,9,7],seed:11,bars:30},
+ {n:'Paredão na Orla',a:'Dudu Paredão',bpm:138,root:55,prog:[9,5,0,7],seed:23,bars:32}];
+const kid=new Image();kid.src='danca.png';const bgImg=new Image();bgImg.src='pista.jpg';
+let sel=0,diff=0,G=null,AC=null,raf=0;
+let best={};try{best=JSON.parse(localStorage.getItem('precaju-m3')||'{}')}catch(e){}
+$('songs').innerHTML=SONGS.map((s,i)=>`<button class="song" data-s="${i}" aria-pressed="${i===0}"><b>${s.n}</b><small>${s.a}</small><span>${s.bpm} bpm</span></button>`).join('');
+$('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sel=+b.dataset.s;[...$('songs').children].forEach((c,i)=>c.setAttribute('aria-pressed',i===sel))};
+$('diff').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;diff=+b.dataset.d;[...$('diff').children].forEach((c,i)=>c.setAttribute('aria-pressed',i===diff))};
+/* ---------- gerador de mapa de notas ---------- */
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function chart(song){const r=rng(song.seed*97+diff*13+1),beat=60/song.bpm,step=beat/2,notes=[];const dens=[.36,.55,.78][diff];const start=4*beat*2;
+ for(let b=2;b<song.bars;b++)for(let s=0;s<8;s++){const strong=s%2===0;const p=strong?dens:dens*(diff?.55:.2);if(r()<p){const t=start+(b-2)*8*step+s*step;let l=Math.floor(r()*4);if(notes.length&&notes[notes.length-1].l===l&&r()<.5)l=(l+1+Math.floor(r()*3))%4;notes.push({t,l});if(diff===2&&strong&&r()<.15)notes.push({t,l:(l+2)%4})}}
+ return{notes,end:start+(song.bars-2)*8*step+beat*2}}
+/* ---------- som: groove gerado com WebAudio ---------- */
+const mtof=m=>440*2**((m-69)/12);
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB=null,master=null;
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(master);o.start(t);o.stop(t+.26)}
+function surdo(t,v){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(70,t+.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(master);o.start(t);o.stop(t+.36)}
+function hat(t,v,len=.05,f=7000){const s=AC.createBufferSource(),h=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;h.type='highpass';h.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(h).connect(g).connect(master);s.start(t);s.stop(t+len+.01)}
+function bass(t,m,len){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+len)}
+function stab(t,m){[0,4,7].forEach(iv=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=mtof(m+iv+12);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(master);o.start(t);o.stop(t+.15)})}
+function timbal(l){if(!AC)return;const t=AC.currentTime;hat(t,.35,.09,[1800,2600,3400,1300][l]);const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=[330,392,494,262][l];g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(master);o.start(t);o.stop(t+.13)}
+let sched=0,nextStep=0;
+function scheduler(){const s=G.song,step=60/s.bpm/4;while(G.t0+nextStep*step<AC.currentTime+.15){const t=G.t0+nextStep*step,i=nextStep%16,bar=Math.floor(nextStep/16);if(t>G.t0+G.ch.end+.5)break;
+ const ch=s.root+s.prog[bar%4];if(i%4===0)kick(t);if(i===4||i===12)surdo(t,.6);if(i===14)surdo(t,.35);hat(t,i%2?.06:.12);if(i===3||i===11)hat(t,.2,.12,2500);
+ if([0,3,6,10,12].includes(i))bass(t,ch-24,.18);if(bar>=2&&(i===2||i===6||i===10||i===14))stab(t,ch);nextStep++}}
+/* ---------- jogo ---------- */
+function start(){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();NB=NB||noiseBuf();if(!master){master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}}catch(e){AC=null}
+ const song=SONGS[sel],ch=chart(song);G={song,ch,notes:ch.notes.map(n=>({...n})),t0:(AC?AC.currentTime:performance.now()/1000)+.6,score:0,combo:0,max:0,per:0,good:0,miss:0,hype:60,fx:[],press:[0,0,0,0],judge:null,over:false};
+ nextStep=0;$('ovMenu').hidden=true;$('ovEnd').hidden=true;$('bStop').hidden=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+const now=()=>(AC?AC.currentTime:performance.now()/1000)-G.t0;
+function hit(l){if(!G||G.over)return;G.press[l]=10;timbal(l);const t=now();let bi=-1,bd=.2;
+ for(let i=0;i<G.notes.length;i++){const n=G.notes[i];if(n.done||n.l!==l)continue;const d=Math.abs(n.t-t);if(d<bd){bd=d;bi=i}if(n.t-t>.2)break}
+ if(bi<0){G.combo=0;G.hype=Math.max(0,G.hype-2);return}
+ const n=G.notes[bi];n.done=1;const perf=bd<.06;const mult=1+Math.min(3,Math.floor(G.combo/10));
+ G.score+=(perf?300:120)*mult;G.combo++;G.max=Math.max(G.max,G.combo);perf?G.per++:G.good++;G.hype=Math.min(100,G.hype+(perf?3:1.5));
+ G.judge={t:perf?'Perfeito!':'Bom',c:perf?'#FFD21F':'#7FD3FF',life:30};G.fx.push({x:LX[l],y:HIT,life:18,c:LC[l]})}
+function miss(){G.combo=0;G.miss++;G.hype=Math.max(0,G.hype-[4,6,8][diff]);G.judge={t:'Errou',c:'#FF6B5B',life:24}}
+function loop(){if(!G||G.over)return;if(AC)scheduler();const t=now(),sp=[300,360,420][diff];
+ for(const n of G.notes)if(!n.done&&t-n.t>.15){n.done=1;n.missed=1;miss()}
+ if(G.hype<=0)return finish(false);if(t>G.ch.end+1)return finish(true);
+ draw(t,sp);raf=requestAnimationFrame(loop)}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(t,sp){const beat=60/G.song.bpm,ph=((t%beat)+beat)%beat/beat,pulse=1-ph;
+ ctx.fillStyle='#120E3A';ctx.fillRect(0,0,W,H);
+ // palco do trio + luzes
+ const g=ctx.createLinearGradient(0,0,0,230);g.addColorStop(0,'#2A1F78');g.addColorStop(1,'#120E3A');ctx.fillStyle=g;ctx.fillRect(0,0,W,230);
+ for(let i=0;i<6;i++){ctx.save();ctx.globalAlpha=.10+.12*pulse*(i%2?1:.5);ctx.fillStyle=LC[i%4];ctx.beginPath();const x=30+i*60;ctx.moveTo(x,0);ctx.lineTo(x-40+Math.sin(t+i)*30,230);ctx.lineTo(x+40+Math.sin(t+i)*30,230);ctx.fill();ctx.restore()}
+ // garoto dançando
+ if(kid.complete&&kid.naturalWidth){const k=G.hype/100,fr=Math.floor(Math.max(0,t)/beat)%4,b=Math.abs(Math.sin(t*Math.PI/beat))*5*(0.4+k),h=176,w=h*153/360;ctx.save();ctx.translate(W/2,192-b);ctx.drawImage(kid,fr*153,0,153,360,-w/2,-h,w,h);ctx.restore()}
+ ctx.fillStyle='#FF8A00';rr(20,186,W-40,16,6);ctx.fill();ctx.fillStyle='#1E8BFF';rr(20,198,W-40,30,6);ctx.fill();
+ for(let i=0;i<10;i++){ctx.fillStyle=(Math.floor(t/beat)+i)%2?'#FFD21F':'#fff';ctx.beginPath();ctx.arc(38+i*32,213,4,0,7);ctx.fill()}
+ // pipoca pulando atrás das faixas
+ const k=G.hype/100;for(let i=0;i<26;i++){const x=8+i*13.6,jump=Math.max(0,Math.sin(t*Math.PI*2/beat+i*.7))*14*k;ctx.fillStyle=['#F2541B','#7C3AED','#FFD21F','#22C1A8','#EC4899'][i%5];ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x,262-jump,7,0,7);ctx.fill();ctx.fillStyle='#4A2A14';ctx.beginPath();ctx.arc(x,250-jump,5,0,7);ctx.fill()}ctx.globalAlpha=1;
+ if(bgImg.complete&&bgImg.naturalWidth){ctx.globalAlpha=.2;ctx.drawImage(bgImg,0,0,720,720*(H-230)/W,0,230,W,H-230);ctx.globalAlpha=1}
+ // faixas
+ for(let l=0;l<4;l++){ctx.fillStyle=G.press[l]?'rgba(255,255,255,.10)':'rgba(255,255,255,.04)';rr(LX[l]-34,236,68,H-246,12);ctx.fill();if(G.press[l])G.press[l]--}
+ ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;
+ for(let l=0;l<4;l++){ctx.beginPath();ctx.arc(LX[l],HIT,26,0,7);ctx.strokeStyle=LC[l];ctx.globalAlpha=.6+.4*pulse;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='14px "Lilita One"';ctx.textAlign='center';ctx.fillText(KEYS[l].toUpperCase(),LX[l],HIT+50)}
+ for(const n of G.notes){if(n.done)continue;const y=HIT-(n.t-t)*sp;if(y<230)continue;if(y>H+30)continue;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(LX[n.l],y+4,22,0,7);ctx.fill();ctx.fillStyle=LC[n.l];ctx.beginPath();ctx.arc(LX[n.l],y,22,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(LX[n.l]-6,y-7,6,0,7);ctx.fill()}
+ G.fx=G.fx.filter(f=>{f.life--;ctx.strokeStyle=f.c;ctx.globalAlpha=f.life/18;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,26+(18-f.life)*2,0,7);ctx.stroke();ctx.globalAlpha=1;return f.life>0});
+ // HUD
+ ctx.fillStyle='rgba(10,8,40,.75)';rr(8,8,W-70,44,12);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='18px "Lilita One"';ctx.fillText(G.score.toLocaleString('pt-BR'),18,30);ctx.font='12px Nunito';ctx.fillStyle='#C9C3F0';ctx.fillText(G.song.n,18,46);
+ ctx.textAlign='right';ctx.font='18px "Lilita One"';ctx.fillStyle='#FFD21F';ctx.fillText(G.combo>1?G.combo+'x':'',W-72,30);
+ ctx.fillStyle='rgba(255,255,255,.15)';rr(110,40,W-190,7,4);ctx.fill();ctx.fillStyle=G.hype<25?'#FF6B5B':'#3DDC97';rr(110,40,(W-190)*G.hype/100,7,4);ctx.fill();
+ ctx.fillStyle='#C9C3F0';ctx.font='11px Nunito';ctx.textAlign='left';ctx.fillText('Animação',110,34);
+ const pr=Math.min(1,Math.max(0,t/G.ch.end));ctx.fillStyle='#FFD21F';ctx.fillRect(0,H-4,W*pr,4);
+ if(G.judge&&G.judge.life-->0){ctx.globalAlpha=Math.min(1,G.judge.life/10);ctx.fillStyle=G.judge.c;ctx.font='30px "Lilita One"';ctx.textAlign='center';ctx.fillText(G.judge.t,W/2,420);ctx.globalAlpha=1}
+ if(t<0){ctx.fillStyle='#fff';ctx.font='26px "Lilita One"';ctx.textAlign='center';ctx.fillText('Prepara…',W/2,420)}}
+function finish(ok){G.over=true;cancelAnimationFrame(raf);if(master&&AC){master.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>master&&master.gain.setValueAtTime(.55,AC.currentTime),400)}
+ $('bStop').hidden=true;const tot=G.ch.notes.length,acc=tot?Math.round((G.per+G.good*.6)/tot*100):0;const rk=!ok?'—':acc>=92?'S':acc>=80?'A':acc>=65?'B':acc>=45?'C':'D';
+ const key=sel+'-'+diff,nb=ok&&G.score>(best[key]||0);if(nb){best[key]=G.score;try{localStorage.setItem('precaju-m3',JSON.stringify(best))}catch(e){}}
+ $('eTitle').textContent=ok?(acc>=80?'A Orla foi abaixo!':'Show entregue!'):'A galera desanimou…';$('eGrade').textContent=rk;window.CONTA&&G.score>0&&CONTA.fim(G.score,Math.min(600,tot),!!ok);
+ $('eRes').innerHTML=`<dt>Pontos</dt><dd>${G.score.toLocaleString('pt-BR')}</dd><dt>Precisão</dt><dd>${acc}%</dd><dt>Perfeitos</dt><dd>${G.per}</dd><dt>Bons</dt><dd>${G.good}</dd><dt>Erros</dt><dd>${G.miss}</dd><dt>Maior combo</dt><dd>${G.max}x</dd>`;
+ $('eBest').textContent=nb?'Novo recorde nesta música!':best[key]?'Recorde: '+best[key].toLocaleString('pt-BR'):'';$('ovEnd').hidden=false}
+$('bPlay').onclick=start;$('bMenu').onclick=()=>{$('ovEnd').hidden=true;$('ovMenu').hidden=false};
+$('bStop').onclick=()=>G&&!G.over&&finish(false);
+addEventListener('keydown',e=>{if(e.repeat)return;const l=KEYS.indexOf(e.key.toLowerCase());if(l>=0&&G&&!G.over){hit(l);e.preventDefault()}});
+cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let l=0,bd=1e9;LX.forEach((lx,i)=>{const d=Math.abs(lx-x);if(d<bd){bd=d;l=i}});hit(l);e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over)finish(false)});
+ctx.fillStyle='#120E3A';ctx.fillRect(0,0,W,H);
+}
+</script>
+</body>
+</html>
